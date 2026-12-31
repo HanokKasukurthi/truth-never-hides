@@ -5,6 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Truth Never Hides - బైబిల్ స్టడీ & మీడియా హబ్</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e3a5f">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✝️</text></svg>">
   <meta name="description" content="Truth Never Hides - తెలుగు బైబిల్ స్టడీ, ప్రసంగాలు, కామెంటరీలు, బైబిల్ మ్యాప్స్, టైమ్‌లైన్స్, పాటలు మరియు ప్రార్థన విజ్ఞప్తులు.">
 <meta name="keywords" content="Telugu Bible Study, Telugu Sermons, Christian Website, Bible Maps, Bible Commentary, Truth Never Hides">
@@ -66,5 +68,12 @@
 
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js')
+      .then(() => console.log('PWA Ready!'))
+      .catch(err => console.log('SW Error:', err));
+  }
+</script>
 </body>
 </html>
