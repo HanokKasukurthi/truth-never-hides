@@ -385,3 +385,38 @@ body.dark-mode .study-controls { background: #1e293b; }
 body.dark-mode .comm-box { background: #0f172a; color: #e2e8f0; }
 body.dark-mode .comm-meta { color: #cbd5e1; }
 body.dark-mode .verse-num { color: #ffd166; }
+
+/* Commentary Tabs */
+.comm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #cbd5e1;
+  padding-bottom: 8px;
+}
+.comm-tab-btn {
+  background: #e2e8f0;
+  color: #1e293b;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.comm-tab-btn.active {
+  background: #1e3a5f;
+  color: #fff;
+}
+.comm-tab-panel {
+  line-height: 1.75;
+}
+body.dark-mode .comm-tab-btn {
+  background: #334155;
+  color: #f1f5f9;
+}
+body.dark-mode .comm-tab-btn.active {
+  background: #ffd166;
+  color: #0f172a;
+}

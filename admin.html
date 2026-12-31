@@ -62,6 +62,7 @@
           <input type="number" id="commVerse" placeholder="వచనం (ఉదా: 5)" min="1" required style="flex:1; padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">
         </div>
         <textarea id="commText" rows="5" placeholder="ఈ వచనం యొక్క తెలుగు వివరణ (Commentary)..." required style="padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;"></textarea>
+        <textarea id="commScholars" rows="4" placeholder="భక్తుల వ్యాఖ్యానం (Matthew Henry, Spurgeon మొదలైనవి - Optional)" style="padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;"></textarea>
         <input type="text" id="commGreek" placeholder="గ్రీకు / హీబ్రూ అర్థం (Optional)" style="padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">
         <input type="text" id="commRefs" placeholder="క్రాస్ రిఫరెన్సులు (ఉదా: సామెతలు 2:6, మత్తయి 7:7)" style="padding: 8px; border-radius: 6px; border: 1px solid #cbd5e1;">
         <button type="submit" class="btn-primary">కామెంటరీ సేవ్ చేయండి</button>
@@ -96,7 +97,8 @@
           verse: parseInt(document.getElementById('commVerse').value, 10),
           commentary: document.getElementById('commText').value.trim(),
           greek_hebrew: document.getElementById('commGreek').value.trim(),
-          cross_refs: document.getElementById('commRefs').value.trim()
+          cross_refs: document.getElementById('commRefs').value.trim(),
+          scholars_commentary: document.getElementById('commScholars').value.trim(),
         };
 
         const { error } = await supabaseClient

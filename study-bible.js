@@ -124,6 +124,16 @@ function toggleVerseCommentary(id, btn) {
   }
 }
 
+function switchCommTab(btn, panelId) {
+  const box = btn.closest('.comm-box');
+  if (!box) return;
+  box.querySelectorAll('.comm-tab-btn').forEach(b => b.classList.remove('active'));
+  box.querySelectorAll('.comm-tab-panel').forEach(p => { p.style.display = 'none'; });
+  btn.classList.add('active');
+  const target = document.getElementById(panelId);
+  if (target) target.style.display = 'block';
+}
+
 function shareVerseWhatsApp(bookTitle, chapter, verse, text) {
   const msg = `✝️ *${bookTitle} ${chapter}:${verse}*\n"${text}"\n\n— Truth Never Hides\nhttps://truthneverhides.netlify.app/study-bible.html`;
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
@@ -138,7 +148,9 @@ function renderVerses() {
     ? verses.filter(item =>
         String(item.v).includes(q) ||
         (item.t || '').toLowerCase().includes(q) ||
-        (chapterCommentaries[String(item.v)]?.commentary || '').toLowerCase().includes(q)
+        (chapterCommentaries[String(item.v)]?.commentary || '').toLowerCase().includes(q) ||
+        (chapterCommentaries[String(item.v)]?.scholars_commentary || '').toLowerCase().includes(q) ||
+        (chapterCommentaries[String(item.v)]?.cross_refs || '').toLowerCase().includes(q)
       )
     : verses;
 
@@ -152,6 +164,15 @@ function renderVerses() {
     const commId = `comm-${currentBookId}-${currentChapter}-${item.v}`;
     const safeText = (item.t || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
+    const hasMy = !!(comm && (comm.commentary || comm.greek_hebrew));
+    const hasScholars = !!(comm && comm.scholars_commentary);
+    const hasRefs = !!(comm && comm.cross_refs);
+    const hasAny = hasMy || hasScholars || hasRefs;
+
+    const pMyId = `${commId}-my`;
+    const pSchId = `${commId}-sch`;
+    const pRefId = `${commId}-ref`;
+
     return `
       <div class="verse-card">
         <div class="verse-row">
@@ -159,14 +180,35 @@ function renderVerses() {
           <p class="verse-text" style="font-size: ${verseFontSize}px;">${item.t}</p>
         </div>
         <div class="verse-actions">
-          ${comm ? `<button type="button" class="comm-btn" onclick="toggleVerseCommentary('${commId}', this)">📖 వివరణ (Commentary)</button>` : ''}
+          ${hasAny ? `<button type="button" class="comm-btn" onclick="toggleVerseCommentary('${commId}', this)">📖 వివరణ (Commentary)</button>` : ''}
           <button type="button" class="share-mini-btn" onclick="shareVerseWhatsApp('${currentBookData.title}', '${currentChapter}', '${item.v}', '${safeText}')">📲 షేర్</button>
         </div>
-        ${comm ? `
+        ${hasAny ? `
           <div id="${commId}" class="comm-box" style="display: none;">
-            <div class="comm-body">${comm.commentary}</div>
-            ${comm.greek_hebrew ? `<div class="comm-meta"><strong>గ్రీకు / హీబ్రూ:</strong> ${comm.greek_hebrew}</div>` : ''}
-            ${comm.cross_refs ? `<div class="comm-meta"><strong>క్రాస్ రిఫరెన్సులు:</strong> ${comm.cross_refs}</div>` : ''}
+            <div class="comm-tabs">
+              ${hasMy ? `<button type="button" class="comm-tab-btn active" onclick="switchCommTab(this, '${pMyId}')">✍️ నా వివరణ</button>` : ''}
+              ${hasScholars ? `<button type="button" class="comm-tab-btn ${!hasMy ? 'active' : ''}" onclick="switchCommTab(this, '${pSchId}')">📚 భక్తుల వ్యాఖ్యానం</button>` : ''}
+              ${hasRefs ? `<button type="button" class="comm-tab-btn ${!hasMy && !hasScholars ? 'active' : ''}" onclick="switchCommTab(this, '${pRefId}')">🔗 క్రాస్ రిఫరెన్సులు</button>` : ''}
+            </div>
+
+            ${hasMy ? `
+              <div id="${pMyId}" class="comm-tab-panel" style="display: block;">
+                <div class="comm-body">${comm.commentary || ''}</div>
+                ${comm.greek_hebrew ? `<div class="comm-meta"><strong>గ్రీకు / హీబ్రూ:</strong> ${comm.greek_hebrew}</div>` : ''}
+              </div>
+            ` : ''}
+
+            ${hasScholars ? `
+              <div id="${pSchId}" class="comm-tab-panel" style="display: ${!hasMy ? 'block' : 'none'};">
+                <div class="comm-body">${comm.scholars_commentary}</div>
+              </div>
+            ` : ''}
+
+            ${hasRefs ? `
+              <div id="${pRefId}" class="comm-tab-panel" style="display: ${!hasMy && !hasScholars ? 'block' : 'none'};">
+                <div class="comm-body">${comm.cross_refs}</div>
+              </div>
+            ` : ''}
           </div>
         ` : ''}
       </div>
