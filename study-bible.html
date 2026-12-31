@@ -22,17 +22,47 @@
       <button id="darkModeBtn" class="dark-toggle">🌙</button>
     </nav>
   </header>
+
   <main class="container">
-    <h2>📚 స్టడీ బైబిల్ & కామెంటరీలు</h2>
+    <h2>📖 తెలుగు స్టడీ బైబిల్ (Verse-by-Verse)</h2>
+
+    <!-- కొత్త Study Bible Reader -->
+    <section class="study-controls">
+      <select id="bookSelect" aria-label="బైబిల్ పుస్తకం ఎంచుకోండి"></select>
+      <select id="chapterSelect" aria-label="అధ్యాయం ఎంచుకోండి"></select>
+      <input type="text" id="bibleSearch" placeholder="వచనం లేదా పదం వెతకండి...">
+      <div class="font-controls">
+        <button type="button" id="fontDecBtn">A-</button>
+        <button type="button" id="fontIncBtn">A+</button>
+      </div>
+    </section>
+
+    <h3 id="chapterTitle">స్టడీ బైబిల్</h3>
+    <div id="bibleReader" class="bible-reader">
+      <p>లోడ్ అవుతోంది...</p>
+    </div>
+
+    <div class="chapter-nav">
+      <button type="button" id="prevChapterBtn">← మునుపటి అధ్యాయం</button>
+      <button type="button" id="nextChapterBtn">తదుపరి అధ్యాయం →</button>
+    </div>
+
+    <hr style="margin: 36px 0; border: none; border-top: 1px solid #cbd5e1;">
+
+    <!-- ఇతర స్టడీ మెటీరియల్స్ & PDF కామెంటరీలు -->
+    <h2>📚 ఇతర స్టడీ మెటీరియల్స్ & కామెంటరీలు</h2>
     <div class="filters">
       <input type="text" id="searchInput" placeholder="బైబిల్ పుస్తకం, అధ్యాయం లేదా కామెంటరీ సెర్చ్ చేయండి...">
     </div>
     <div id="contentList" class="grid"><p>లోడ్ అవుతోంది...</p></div>
   </main>
+
   <footer>
     <p>&copy; 2027 <strong>Truth Never Hides</strong></p>
   </footer>
+
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script src="study-bible.js"></script>
 </body>
 </html>
