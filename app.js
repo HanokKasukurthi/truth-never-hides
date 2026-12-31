@@ -39,7 +39,7 @@ function showDailyVerse() {
 showDailyVerse();
 
 // =============================================
-// 3. Helper Functions (Type Normalize, YouTube, WhatsApp, Lyrics Toggle)
+// 3. Helper Functions (Type Normalize, YouTube ID, WhatsApp, Lyrics Toggle)
 // =============================================
 function getItemType(item) {
   const raw = item.content_type || item.type || '';
@@ -50,38 +50,6 @@ function getItemType(item) {
   if (t.startsWith('commentary') || t.includes('study') || t.includes('bible') || t.includes('కామెంటరీ') || t.includes('స్టడీ')) return 'commentary';
   return t;
 }
-
-// function getYouTubeEmbedUrl(url) {
-//   if (!url) return null;
-//   const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-//   return match ? `https://www.youtube.com/embed/${match[1]}` : null;
-// }
-
-// function getWhatsAppShareLink(title, type) {
-//   const siteUrl = "https://truthneverhides.netlify.app";
-//   const text = `✝️ *Truth Never Hides* లో ఈ ${type} చూడండి:\n*${title}*\n${siteUrl}`;
-//   return `https://wa.me/?text=${encodeURIComponent(text)}`;
-// }
-
-// function toggleLyrics(id, btn) {
-//   const box = document.getElementById(id);
-//   if (!box) return;
-//   if (box.style.display === 'none' || !box.style.display) {
-//     box.style.display = 'block';
-//     btn.innerText = '🔼 లిరిక్స్ హైడ్ చేయండి';
-//   } else {
-//     box.style.display = 'none';
-//     btn.innerText = '📜 లిరిక్స్ చూడండి';
-//   }
-// }
-
-// // =============================================
-// // 4. కార్డ్ HTML తయారు చేసే ఫంక్షన్ (Audio/Video Players + Lyrics Button)
-// // =============================================
-// function createCardHTML(item) {
-//   let mediaHTML = '';
-//   const url = item.file_url || item.url || '';
-//   const itemType = getItemType(item);
 
 function getYouTubeId(url) {
   if (!url) return null;
@@ -123,7 +91,7 @@ function createCardHTML(item) {
   const fileUrl = item.file_url || item.url || '';
   const activeUrl = ytUrl || fileUrl;
 
-  // పాటలకు లిరిక్స్ తీసుకునే కోడ్
+  // పాటలకు లిరిక్స్ తీసుకునే కోడ్ (ఏ కాలమ్ పేరులో ఉన్నా తీసుకుంటుంది)
   const skipKeys = ['id', 'created_at', 'updated_at', 'title', 'category', 'content_type', 'type', 'file_url', 'url', 'youtube_url', 'video_url', 'youtube_link', 'link', 'scripture'];
   let lyricsText = item.lyrics || item.content || item.description || item.body || item.text || item.lyrics_text || item.notes || item.summary || '';
   if (!lyricsText && itemType === 'song') {
@@ -139,7 +107,7 @@ function createCardHTML(item) {
   if (itemType === 'song' && fileUrl) {
     mediaHTML = `<audio controls preload="none" src="${fileUrl}"></audio>`;
   } else if (itemType === 'video') {
-    // 1) ముందుగా YouTube లింక్ ఉందేమో చెక్ చేస్తుంది -> Thumbnail + Play Button
+    // 1) YouTube లింక్ ఉందేమో చెక్ చేస్తుంది -> Thumbnail + Play Button
     const ytId = getYouTubeId(ytUrl) || getYouTubeId(fileUrl);
     if (ytId) {
       mediaHTML = `
@@ -149,11 +117,12 @@ function createCardHTML(item) {
         </div>
       `;
     } else if (fileUrl) {
-      // 2) YouTube లింక్ కాకుండా డైరెక్ట్ వీడియో ఫైల్ (MP4/WebM) అప్‌లోడ్ చేసి ఉంటే -> <video> player
+      // 2) డైరెక్ట్ వీడియో ఫైల్ (MP4/WebM) అప్‌లోడ్ చేసి ఉంటే -> <video> player
       mediaHTML = `<video controls preload="metadata" src="${fileUrl}"></video>`;
     }
   }
 
+  // పాట అయితే బటన్ + దాగిన లిరిక్స్ బాక్స్ చూపిస్తుంది; మిగతా వాటికి నేరుగా కంటెంట్ చూపిస్తుంది
   let contentHTML = '';
   let lyricsBtnHTML = '';
 
@@ -167,65 +136,6 @@ function createCardHTML(item) {
   const fileLinkHTML = (activeUrl && itemType !== 'video')
     ? `<a href="${activeUrl}" target="_blank" class="file-link">📄 ఫైల్ / PDF చూడండి</a>`
     : (activeUrl ? `<a href="${activeUrl}" target="_blank" class="file-link">▶️ ${getYouTubeId(activeUrl) ? 'YouTube లో చూడండి' : 'వీడియో ఓపెన్ చేయండి'}</a>` : '');
-
-  const shareUrl = getWhatsAppShareLink(item.title || '', itemType.toUpperCase());
-
-  return `
-    <div class="card">
-      <div class="card-meta">
-        <span class="badge">${itemType.toUpperCase()}</span>
-        ${item.category ? `<span class="badge secondary">${item.category}</span>` : ''}
-      </div>
-      <h3>${item.title || ''}</h3>
-      ${item.scripture ? `<p><strong>వాక్యం:</strong> ${item.scripture}</p>` : ''}
-      ${mediaHTML}
-      <div class="card-actions">
-        ${lyricsBtnHTML}
-        ${fileLinkHTML}
-        <a href="${shareUrl}" target="_blank" class="whatsapp-btn">📲 WhatsApp షేర్</a>
-      </div>
-      ${contentHTML}
-    </div>
-  `;
-}
-
-  // పాటలకు లిరిక్స్ తీసుకునే కోడ్ (ఏ కాలమ్ పేరులో ఉన్నా తీసుకుంటుంది)
-  const skipKeys = ['id', 'created_at', 'updated_at', 'title', 'category', 'content_type', 'type', 'file_url', 'url', 'scripture'];
-  let lyricsText = item.lyrics || item.content || item.description || item.body || item.text || item.lyrics_text || item.notes || item.summary || '';
-  if (!lyricsText && itemType === 'song') {
-    for (const [k, v] of Object.entries(item)) {
-      if (!skipKeys.includes(k) && typeof v === 'string' && v.trim().length > 20) {
-        lyricsText = v;
-        break;
-      }
-    }
-  }
-  console.log('Song columns:', Object.keys(item), '| Found lyrics length:', lyricsText.length);
-  const lyricsId = `lyrics-${item.id || Math.random().toString(36).slice(2)}`;
-
-  if (itemType === 'song' && url) {
-    mediaHTML = `<audio controls preload="none" src="${url}"></audio>`;
-  } else if (itemType === 'video' && url) {
-    const embedUrl = getYouTubeEmbedUrl(url);
-    if (embedUrl) {
-      mediaHTML = `<iframe src="${embedUrl}" allowfullscreen loading="lazy"></iframe>`;
-    }
-  }
-
-  // పాట అయితే బటన్ + దాగిన లిరిక్స్ బాక్స్ చూపిస్తుంది; మిగతా వాటికి నేరుగా కంటెంట్ చూపిస్తుంది
-  let contentHTML = '';
-  let lyricsBtnHTML = '';
-
-  if (itemType === 'song' && lyricsText) {
-    lyricsBtnHTML = `<button type="button" class="lyrics-btn" onclick="toggleLyrics('${lyricsId}', this)">📜 లిరిక్స్ చూడండి</button>`;
-    contentHTML = `<div id="${lyricsId}" class="lyrics-box" style="display: none;">${lyricsText}</div>`;
-  } else if (item.content) {
-    contentHTML = `<p class="content-preview">${item.content}</p>`;
-  }
-
-  const fileLinkHTML = (url && itemType !== 'video')
-    ? `<a href="${url}" target="_blank" class="file-link">📄 ఫైల్ / PDF చూడండి</a>`
-    : (url ? `<a href="${url}" target="_blank" class="file-link">▶️ YouTube లో చూడండి</a>` : '');
 
   const shareUrl = getWhatsAppShareLink(item.title || '', itemType.toUpperCase());
 
