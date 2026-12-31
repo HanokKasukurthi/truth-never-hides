@@ -57,3 +57,52 @@ footer a {
   text-decoration: none;
   margin: 0 8px;
 }
+
+/* Dark Mode Toggle Button */
+.dark-toggle {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 20px;
+  padding: 5px 12px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  margin-left: 10px;
+}
+
+/* Dark Mode Theme */
+body.dark-mode {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+body.dark-mode header,
+body.dark-mode footer {
+  background-color: #020617;
+}
+body.dark-mode .card {
+  background-color: #1e293b;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+body.dark-mode input,
+body.dark-mode select {
+  background-color: #1e293b;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+/* WhatsApp Share Button */
+.whatsapp-btn {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 6px 12px;
+  background-color: #25D366;
+  color: white !important;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+.whatsapp-btn:hover {
+  background-color: #1ebe57;
+}

@@ -79,3 +79,25 @@ function showDailyVerse() {
 }
 
 showDailyVerse();
+
+// 1. Dark Mode (యూజర్ ఎంచుకున్న మోడ్‌ను గుర్తుపెట్టుకుంటుంది)
+const darkBtn = document.getElementById('darkModeBtn');
+if (localStorage.getItem('theme') === 'dark') {
+  document.body.classList.add('dark-mode');
+  if (darkBtn) darkBtn.innerText = '☀️';
+}
+if (darkBtn) {
+  darkBtn.addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    darkBtn.innerText = isDark ? '☀️' : '🌙';
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+  });
+}
+
+// 2. ప్రతి కంటెంట్ కార్డ్‌కు WhatsApp Share బటన్ ఆటోమేటిక్‌గా యాడ్ చేసే ఫంక్షన్
+function getWhatsAppShareLink(title, type) {
+  const siteUrl = "https://truthneverhides.netlify.app";
+  const text = `✝️ *Truth Never Hides* లో ఈ ${type} చూడండి:\n*${title}*\n${siteUrl}`;
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
