@@ -23,7 +23,6 @@ const chapterTitleEl = document.getElementById('chapterTitle');
 function initStudyBible() {
   if (!bookSelect || !chapterSelect || !readerContainer) return;
 
-  // Populate Books dropdown
   bookSelect.innerHTML = BIBLE_BOOKS
     .map(b => `<option value="${b.id}">${b.name}</option>`)
     .join('');
@@ -42,13 +41,11 @@ function initStudyBible() {
     searchBox.addEventListener('input', renderVerses);
   }
 
-  // Font Size A- / A+
   const btnDec = document.getElementById('fontDecBtn');
   const btnInc = document.getElementById('fontIncBtn');
   if (btnDec) btnDec.addEventListener('click', () => changeFontSize(-1));
   if (btnInc) btnInc.addEventListener('click', () => changeFontSize(1));
 
-  // Prev / Next Chapter buttons
   const prevBtn = document.getElementById('prevChapterBtn');
   const nextBtn = document.getElementById('nextChapterBtn');
   if (prevBtn) prevBtn.addEventListener('click', () => navigateChapter(-1));
@@ -92,7 +89,6 @@ async function loadChapterAndCommentary() {
     chapterTitleEl.innerText = `${currentBookData.title} — అధ్యాయం ${currentChapter}`;
   }
 
-  // Supabase నుండి ఈ అధ్యాయానికి సంబంధించిన మీ కామెంటరీలను తెచ్చుకుంటుంది
   if (typeof supabaseClient !== 'undefined') {
     const { data, error } = await supabaseClient
       .from('bible_commentary')
@@ -132,6 +128,11 @@ function switchCommTab(btn, panelId) {
   btn.classList.add('active');
   const target = document.getElementById(panelId);
   if (target) target.style.display = 'block';
+}
+
+function formatCommText(text) {
+  if (!text) return '';
+  return text.trim().replace(/\n+/g, '<br><br>');
 }
 
 function shareVerseWhatsApp(bookTitle, chapter, verse, text) {
@@ -181,36 +182,23 @@ function renderVerses() {
         </div>
         <div class="verse-actions">
           ${hasAny ? `<button type="button" class="comm-btn" onclick="toggleVerseCommentary('${commId}', this)">📖 వివరణ (Commentary)</button>` : ''}
-          <button type="button" class="share-mini-btn" onclick="shareVerseWhatsApp('${currentBookData.title}', '${currentChapter}', '${item.v}', '${safeText}')">📲 షేర్</button>
+          <button type="button" class="share-mini-btn" style="display:inline-flex;align-items:center;gap:6px;" onclick="shareVerseWhatsApp('${currentBookData.title}', '${currentChapter}', '${item.v}', '${safeText}')">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+              <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.37-.14-.19-1.17-1.56-1.17-2.98 0-1.42.74-2.11 1-2.4.26-.29.58-.36.77-.36.19 0 .38 0 .55.01.18.01.42-.07.66.5.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/>
+            </svg>
+            షేర్
+          </button>
         </div>
-        ${hasAny ? `
-          <div id="${commId}" class="comm-box" style="display: none;">
-            <div class="comm-tabs">
-              ${hasMy ? `<button type="button" class="comm-tab-btn active" onclick="switchCommTab(this, '${pMyId}')">✍️ నా వివరణ</button>` : ''}
-              ${hasScholars ? `<button type="button" class="comm-tab-btn ${!hasMy ? 'active' : ''}" onclick="switchCommTab(this, '${pSchId}')">📚 భక్తుల వ్యాఖ్యానం</button>` : ''}
-              ${hasRefs ? `<button type="button" class="comm-tab-btn ${!hasMy && !hasScholars ? 'active' : ''}" onclick="switchCommTab(this, '${pRefId}')">🔗 క్రాస్ రిఫరెన్సులు</button>` : ''}
-            </div>
-
-            ${hasMy ? `
-              <div id="${pMyId}" class="comm-tab-panel" style="display: block;">
-                <div class="comm-body">${comm.commentary || ''}</div>
-                ${comm.greek_hebrew ? `<div class="comm-meta"><strong>గ్రీకు / హీబ్రూ:</strong> ${comm.greek_hebrew}</div>` : ''}
-              </div>
-            ` : ''}
-
-            ${hasScholars ? `
-              <div id="${pSchId}" class="comm-tab-panel" style="display: ${!hasMy ? 'block' : 'none'};">
-                <div class="comm-body">${comm.scholars_commentary}</div>
-              </div>
-            ` : ''}
-
-            ${hasRefs ? `
-              <div id="${pRefId}" class="comm-tab-panel" style="display: ${!hasMy && !hasScholars ? 'block' : 'none'};">
-                <div class="comm-body">${comm.cross_refs}</div>
-              </div>
-            ` : ''}
+        ${hasAny ? `<div id="${commId}" class="comm-box" style="display:none;white-space:normal;padding:12px 16px;margin-top:8px;">
+          <div class="comm-tabs" style="margin-bottom:10px;padding-bottom:8px;">
+            ${hasMy ? `<button type="button" class="comm-tab-btn active" onclick="switchCommTab(this, '${pMyId}')">✍️ నా వివరణ</button>` : ''}
+            ${hasScholars ? `<button type="button" class="comm-tab-btn ${!hasMy ? 'active' : ''}" onclick="switchCommTab(this, '${pSchId}')">📚 భక్తుల వ్యాఖ్యానం</button>` : ''}
+            ${hasRefs ? `<button type="button" class="comm-tab-btn ${!hasMy && !hasScholars ? 'active' : ''}" onclick="switchCommTab(this, '${pRefId}')">🔗 క్రాస్ రిఫరెన్సులు</button>` : ''}
           </div>
-        ` : ''}
+          ${hasMy ? `<div id="${pMyId}" class="comm-tab-panel" style="display:block;white-space:normal;margin:0;padding:0;line-height:1.65;"><div class="comm-body" style="white-space:normal;margin:0;padding:0;">${formatCommText(comm.commentary)}</div>${comm.greek_hebrew ? `<div class="comm-meta" style="margin-top:10px;"><strong>గ్రీకు / హీబ్రూ:</strong> ${comm.greek_hebrew}</div>` : ''}</div>` : ''}
+          ${hasScholars ? `<div id="${pSchId}" class="comm-tab-panel" style="display:${!hasMy ? 'block' : 'none'};white-space:normal;margin:0;padding:0;line-height:1.65;"><div class="comm-body" style="white-space:normal;margin:0;padding:0;">${formatCommText(comm.scholars_commentary)}</div></div>` : ''}
+          ${hasRefs ? `<div id="${pRefId}" class="comm-tab-panel" style="display:${!hasMy && !hasScholars ? 'block' : 'none'};white-space:normal;margin:0;padding:0;line-height:1.65;"><div class="comm-body" style="white-space:normal;margin:0;padding:0;">${formatCommText(comm.cross_refs)}</div></div>` : ''}
+        </div>` : ''}
       </div>
     `;
   }).join('');
