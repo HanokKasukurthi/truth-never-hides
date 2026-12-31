@@ -84,7 +84,7 @@ function createCardHTML(item) {
   const itemType = getItemType(item);
 
   // పాటలకు లిరిక్స్ తీసుకునే కోడ్ (ఏ కాలమ్ పేరులో ఉన్నా తీసుకుంటుంది)
-  const lyricsText = item.lyrics || item.content || item.description || '';
+  const lyricsText = item.lyrics || item.content || item.description || item.body || item.text || item.lyrics_text || item.notes || item.summary || '';
   const lyricsId = `lyrics-${item.id || Math.random().toString(36).slice(2)}`;
 
   if (itemType === 'song' && url) {
