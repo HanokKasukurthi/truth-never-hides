@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>బైబిల్ మ్యాప్స్ & టైమ్‌లైన్స్</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- ఉచిత Leaflet Maps CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    #bibleMap { height: 420px; width: 100%; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); margin-bottom: 30px; }
+    .timeline { border-left: 4px solid #1e3a5f; padding-left: 20px; margin-left: 10px; }
+    .timeline-item { background: white; padding: 15px; border-radius: 8px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); position: relative; }
+    .timeline-item::before { content: ''; width: 14px; height: 14px; background: #ffd166; border: 3px solid #1e3a5f; border-radius: 50%; position: absolute; left: -31px; top: 18px; }
+    .era-badge { background: #1e3a5f; color: white; padding: 3px 8px; border-radius: 4px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🗺️ బైబిల్ మ్యాప్స్ & టైమ్‌లైన్స్</h1>
+    <nav>
+      <a href="index.html">హోమ్</a>
+      <a href="maps-timelines.html">మ్యాప్స్ & టైమ్‌లైన్స్</a>
+      <a href="prayer.html">ప్రార్థన విజ్ఞప్తి</a>
+      <a href="auth.html">లాగిన్ / సైన్ అప్</a>
+      <a href="admin.html">అడ్మిన్</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>బైబిల్ ముఖ్య ప్రదేశాలు (Interactive Map)</h2>
+    <p>ప్రదేశంపై క్లిక్ చేసి ఆ ప్రాంతం గురించిన బైబిల్ వివరాలు చూడండి.</p>
+    <div id="bibleMap"></div>
+
+    <h2>బైబిల్ కాలక్రమం (Timeline)</h2>
+    <div class="timeline">
+      <div class="timeline-item">
+        <span class="era-badge">సృష్టి – క్రీ.పూ. ~2100</span>
+        <h3>సృష్టి మరియు ఆదిపితరులు</h3>
+        <p>ఆదాము హవ్వల సృష్టి, నోవహు జలప్రళయం, అబ్రాహాముకు దేవుని వాగ్దానం (ఆదికాండము).</p>
+      </div>
+      <div class="timeline-item">
+        <span class="era-badge">క్రీ.పూ. ~1446</span>
+        <h3>నిర్గమనము (Exodus)</h3>
+        <p>మోషే నాయకత్వంలో ఇశ్రాయేలీయులు ఐగుప్తు బానిసత్వం నుండి విడుదలై, సీనాయి పర్వతంపై పది ఆజ్ఞలు పొందుట.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="era-badge">క్రీ.పూ. ~1010 – 930</span>
+        <h3>దావీదు & సొలొమోను రాజ్యం</h3>
+        <p>దావీదు రాజుగా ఉండుట, సొలొమోను యెరూషలేములో మొదటి దేవాలయాన్ని నిర్మించుట.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="era-badge">క్రీ.పూ. 586 – 516</span>
+        <h3>బబులోను చెర & తిరిగి రాక</h3>
+        <p>యెరూషలేము నాశనం, బబులోను చెర, ఆపై జెరుబ్బాబెలు & నెహెమ్యా ఆధ్వర్యంలో దేవాలయం, ప్రాకారం పునర్నిర్మాణం.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="era-badge">క్రీ.శ. ~4 BC – 30 AD</span>
+        <h3>యేసు క్రీస్తు జీవితం, మరణం & పునరుత్థానం</h3>
+        <p>బెత్లెహేములో జననం, గలిలయ/యూదయలో పరిచర్య, సిలువపై బలియాగం మరియు మూడవ రోజున పునరుత్థానం.</p>
+      </div>
+      <div class="timeline-item">
+        <span class="era-badge">క్రీ.శ. 30 – 95</span>
+        <h3>ఆదిమ సంఘం & పౌలు మిషనరీ ప్రయాణాలు</h3>
+        <p>పెంతెకొస్తు దినమున పరిశుద్ధాత్మ రాక, అపొస్తలుల పరిచర్య, పౌలు మిషనరీ ప్రయాణాలు మరియు క్రొత్త నిబంధన పత్రికలు.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // మ్యాప్‌ను ఇజ్రాయెల్ / మధ్యధరా సముద్రం వద్ద ఓపెన్ చేయడం
+    const map = L.map('bibleMap').setView([31.7767, 35.2345], 6);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // ముఖ్యమైన బైబిల్ ప్రదేశాలు
+    const places = [
+      { name: "యెరూషలేము (Jerusalem)", coords: [31.7767, 35.2345], desc: "సొలొమోను దేవాలయం, యేసు సిలువ & పునరుత్థానం, పెంతెకొస్తు దినం." },
+      { name: "బెత్లెహేము (Bethlehem)", coords: [31.7054, 35.2024], desc: "యేసు క్రీస్తు జన్మస్థలం, దావీదు పుట్టిన ఊరు." },
+      { name: "నజరేతు (Nazareth)", coords: [32.6996, 35.3035], desc: "యేసు పెరిగిన ఊరు." },
+      { name: "గలిలయ సముద్రం (Sea of Galilee)", coords: [32.8231, 35.5831], desc: "యేసు అనేక అద్భుతాలు చేసిన మరియు శిష్యులను పిలిచిన ప్రాంతం." },
+      { name: "సీనాయి పర్వతం (Mount Sinai)", coords: [28.5394, 33.9750], desc: "మోషే ద్వారా దేవుడు పది ఆజ్ఞలు ఇచ్చిన ప్రదేశం." },
+      { name: "ఆంతియోకియా (Antioch)", coords: [36.2021, 36.1604], desc: "శిష్యులు మొట్టమొదట 'క్రైస్తవులు' అని పిలువబడిన నగరం (అపొ. 11:26)." },
+      { name: "రోమ్ (Rome)", coords: [41.9028, 12.4964], desc: "పౌలు అపొస్తలుని చివరి మిషనరీ ప్రయాణం & రోమీయులకు పత్రిక." }
+    ];
+
+    places.forEach(p => {
+      L.marker(p.coords).addTo(map).bindPopup(`<b>${p.name}</b><br>${p.desc}`);
+    });
+  </script>
+</body>
+</html>

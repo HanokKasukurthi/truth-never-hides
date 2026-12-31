@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up / Login</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header>
+    <h1>✝️ బైబిల్ స్టడీ & మీడియా హబ్</h1>
+    <nav>
+      <a href="index.html">హోమ్</a>
+      <a href="prayer.html">ప్రార్థన విజ్ఞప్తి</a>
+      <a href="auth.html">లాగిన్ / సైన్ అప్</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div id="userStatus" class="card" style="display:none; margin-bottom: 20px;">
+      <h3>స్వాగతం, <span id="userNameDisplay"></span>!</h3>
+      <button onclick="logoutUser()" class="btn-danger">లాగౌట్ (Logout)</button>
+    </div>
+    <div class="grid">
+      <form id="signupForm">
+        <h2>కొత్త అకౌంట్ (Sign Up)</h2>
+        <input type="text" id="su_name" placeholder="పూర్తి పేరు" required>
+        <input type="email" id="su_email" placeholder="ఈమెయిల్" required>
+        <input type="password" id="su_password" placeholder="పాస్‌వర్డ్ (కనీసం 6 అక్షరాలు)" required>
+        <input type="tel" id="su_phone" placeholder="ఫోన్ నంబర్ (WhatsApp)" required>
+        <input type="text" id="su_city" placeholder="ఊరు / నగరం" required>
+        <input type="text" id="su_church" placeholder="మీ చర్చి పేరు (Optional)">
+        <label>పుట్టినరోజు:</label>
+        <input type="date" id="su_dob">
+        <button type="submit" class="btn-primary">సైన్ అప్ చేయండి</button>
+      </form>
+      <form id="loginForm">
+        <h2>లాగిన్ (Login)</h2>
+        <input type="email" id="li_email" placeholder="ఈమెయిల్" required>
+        <input type="password" id="li_password" placeholder="పాస్‌వర్డ్" required>
+        <button type="submit" class="btn-primary">లాగిన్ అవ్వండి</button>
+      </form>
+    </div>
+  </main>
+  <script src="config.js"></script>
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('su_email').value;
+      const password = document.getElementById('su_password').value;
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
+      if (error) return alert('Sign Up Error: ' + error.message);
+      if (data.user) {
+        await supabaseClient.from('profiles').insert([{
+          id: data.user.id,
+          full_name: document.getElementById('su_name').value,
+          email: email,
+          phone: document.getElementById('su_phone').value,
+          city: document.getElementById('su_city').value,
+          church_name: document.getElementById('su_church').value,
+          dob: document.getElementById('su_dob').value || null
+        }]);
+        alert('అకౌంట్ క్రియేట్ అయింది!');
+        checkUser();
+      }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email: document.getElementById('li_email').value,
+        password: document.getElementById('li_password').value
+      });
+      if (error) return alert('Login Error: ' + error.message);
+      alert('సక్సెస్‌ఫుల్‌గా లాగిన్ అయ్యారు!');
+      checkUser();
+    });
+
+    async function checkUser() {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      document.getElementById('userStatus').style.display = user ? 'block' : 'none';
+      if (user) document.getElementById('userNameDisplay').innerText = user.email;
+    }
+    window.logoutUser = async () => { await supabaseClient.auth.signOut(); checkUser(); };
+    checkUser();
+  </script>
+</body>
+</html>

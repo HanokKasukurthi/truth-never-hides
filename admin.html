@@ -1,0 +1,120 @@
+<!-- <!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header>
+    <h1>🛠️ అడ్మిన్ ప్యానెల్</h1>
+    <nav>
+      <a href="index.html">← హోమ్ పేజీ</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <form id="contentForm">
+      <h2 id="formTitle">కొత్త కంటెంట్ యాడ్ చేయండి</h2>
+      <input type="hidden" id="editId">
+      <select id="content_type" required>
+        <option value="sermon">ప్రసంగం (Sermon)</option>
+        <option value="commentary">కామెంటరీ (Commentary)</option>
+        <option value="song">ఆడియో పాట (MP3 Song)</option>
+        <option value="video">వీడియో (YouTube Video)</option>
+      </select>
+      <input type="text" id="title" placeholder="శీర్షిక (Title)" required>
+      <input type="text" id="category" placeholder="కేటగిరీ (ఉదా: పాత నిబంధన, ఆరాధన పాటలు)" required>
+      <input type="text" id="topic" placeholder="టాపిక్ (ఉదా: విశ్వాసం, క్రిస్మస్)" required>
+      <input type="text" id="scripture_ref" placeholder="వాక్య రిఫరెన్స్ (ఉదా: రోమా 8:28)">
+      <textarea id="body_text" rows="5" placeholder="ప్రసంగ వివరణ / కామెంటరీ / పాట లిరిక్స్..."></textarea>
+      <label>YouTube Video Link (Optional):</label>
+      <input type="url" id="youtube_url" placeholder="https://www.youtube.com/watch?v=...">
+      <label>PDF లేదా MP3 Audio ఫైల్ అప్‌లోడ్ (Optional):</label>
+      <input type="file" id="fileInput" accept=".pdf,.mp3,.jpg,.png,.docx">
+      <button type="submit" class="btn-primary">సేవ్ చేయండి</button>
+    </form>
+
+    <h2>ఉన్న కంటెంట్ (Edit / Delete)</h2>
+    <div id="adminList" class="grid"></div>
+
+    <h2>రిజిస్టర్ అయిన యూజర్లు (Members)</h2>
+    <div id="membersList" class="grid"></div>
+
+    <h2>వచ్చిన ప్రార్థన విజ్ఞప్తులు</h2>
+    <div id="adminPrayersList" class="grid"></div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel - Truth Never Hides</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header>
+    <h1>🛠️ అడ్మిన్ ప్యానెల్</h1>
+    <nav>
+      <a href="index.html">← హోమ్ పేజీ</a>
+      <button id="logoutBtn" onclick="adminLogout()" class="btn-danger" style="display:none; margin-left:15px;">లాగౌట్</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- 1. అడ్మిన్ లాగిన్ బాక్స్ (లాగిన్ కాకముందు ఇది మాత్రమే కనిపిస్తుంది) -->
+    <div id="adminLoginBox" style="max-width:400px; margin:40px auto;">
+      <form id="adminLoginForm">
+        <h2>🔒 అడ్మిన్ లాగిన్</h2>
+        <input type="email" id="adminEmail" placeholder="అడ్మిన్ ఈమెయిల్" required>
+        <input type="password" id="adminPassword" placeholder="పాస్‌వర్డ్" required>
+        <button type="submit" class="btn-primary">లాగిన్ అవ్వండి</button>
+      </form>
+    </div>
+
+    <!-- 2. అసలు అడ్మిన్ కంటెంట్ (లాగిన్ అయ్యాకే కనిపిస్తుంది) -->
+    <div id="adminDashboard" style="display:none;">
+      <form id="contentForm">
+        <h2 id="formTitle">కొత్త కంటెంట్ యాడ్ చేయండి</h2>
+        <input type="hidden" id="editId">
+        <select id="content_type" required>
+          <option value="sermon">ప్రసంగం (Sermon)</option>
+          <option value="commentary">కామెంటరీ (Commentary)</option>
+          <option value="song">ఆడియో పాట (MP3 Song)</option>
+          <option value="video">వీడియో (YouTube Video)</option>
+        </select>
+        <input type="text" id="title" placeholder="శీర్షిక (Title)" required>
+        <input type="text" id="category" placeholder="కేటగిరీ (ఉదా: పాత నిబంధన, ఆరాధన పాటలు)" required>
+        <input type="text" id="topic" placeholder="టాపిక్ (ఉదా: విశ్వాసం, క్రిస్మస్)" required>
+        <input type="text" id="scripture_ref" placeholder="వాక్య రిఫరెన్స్ (ఉదా: రోమా 8:28)">
+        <textarea id="body_text" rows="5" placeholder="ప్రసంగ వివరణ / కామెంటరీ / పాట లిరిక్స్..."></textarea>
+        <label>YouTube Video Link (Optional):</label>
+        <input type="url" id="youtube_url" placeholder="https://www.youtube.com/watch?v=...">
+        <label>PDF లేదా MP3 Audio ఫైల్ అప్‌లోడ్ (Optional):</label>
+        <input type="file" id="fileInput" accept=".pdf,.mp3,.jpg,.png,.docx">
+        <button type="submit" class="btn-primary">సేవ్ చేయండి</button>
+      </form>
+
+      <h2>ఉన్న కంటెంట్ (Edit / Delete)</h2>
+      <div id="adminList" class="grid"></div>
+
+      <h2>రిజిస్టర్ అయిన యూజర్లు (Members)</h2>
+      <div id="membersList" class="grid"></div>
+
+      <h2>వచ్చిన ప్రార్థన విజ్ఞప్తులు</h2>
+      <div id="adminPrayersList" class="grid"></div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

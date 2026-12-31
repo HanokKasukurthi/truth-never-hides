@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ప్రార్థన విజ్ఞప్తి</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header>
+    <h1>🙏 ప్రార్థన విజ్ఞప్తులు</h1>
+    <nav>
+      <a href="index.html">హోమ్</a>
+      <a href="prayer.html">ప్రార్థన విజ్ఞప్తి</a>
+      <a href="auth.html">లాగిన్ / సైన్ అప్</a>
+    </nav>
+  </header>
+  <main class="container">
+    <form id="prayerForm">
+      <h2>మీ ప్రార్థన అవసరాన్ని మాతో పంచుకోండి</h2>
+      <input type="text" id="pr_name" placeholder="మీ పేరు" required>
+      <input type="tel" id="pr_phone" placeholder="ఫోన్ నంబర్ (Optional)">
+      <input type="text" id="pr_city" placeholder="ఊరు / నగరం">
+      <select id="pr_category" required>
+        <option value="ఆరోగ్యం">ఆరోగ్యం</option>
+        <option value="కుటుంబం">కుటుంబం</option>
+        <option value="ఉద్యోగం/ఆర్థికం">ఉద్యోగం / ఆర్థికం</option>
+        <option value="ఆత్మీయ జీవితం">ఆత్మీయ జీవితం</option>
+        <option value="ఇతరములు">ఇతరములు</option>
+      </select>
+      <textarea id="pr_text" rows="4" placeholder="మీ ప్రార్థన విజ్ఞప్తిని ఇక్కడ రాయండి..." required></textarea>
+      <label style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="pr_private" style="width:auto;">
+        ఇది ప్రైవేట్ (కేవలం అడ్మిన్ మాత్రమే చూడాలి)
+      </label>
+      <button type="submit" class="btn-primary">ప్రార్థన విజ్ఞప్తి పంపండి</button>
+    </form>
+    <h2>పబ్లిక్ ప్రార్థన విజ్ఞప్తులు</h2>
+    <div id="publicPrayers" class="grid"></div>
+  </main>
+  <script src="config.js"></script>
+  <script>
+    document.getElementById('prayerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      const { error } = await supabaseClient.from('prayer_requests').insert([{
+        user_id: user ? user.id : null,
+        name: document.getElementById('pr_name').value,
+        phone: document.getElementById('pr_phone').value,
+        city: document.getElementById('pr_city').value,
+        category: document.getElementById('pr_category').value,
+        request_text: document.getElementById('pr_text').value,
+        is_private: document.getElementById('pr_private').checked
+      }]);
+      if (error) return alert('Error: ' + error.message);
+      alert('మీ ప్రార్థన విజ్ఞప్తి అందింది!');
+      document.getElementById('prayerForm').reset();
+      loadPublicPrayers();
+    });
+
+    async function loadPublicPrayers() {
+      const { data } = await supabaseClient.from('prayer_requests').select('*').eq('is_private', false).order('created_at', { ascending: false });
+      document.getElementById('publicPrayers').innerHTML = (data || []).map(p => `
+        <div class="card">
+          <span class="badge">${p.category}</span>
+          <h4>${p.name} (${p.city || '-'})</h4>
+          <p>${p.request_text}</p>
+          <small>స్టేటస్: ${p.status}</small>
+        </div>
+      `).join('');
+    }
+    loadPublicPrayers();
+  </script>
+</body>
+</html>
