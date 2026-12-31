@@ -39,7 +39,7 @@ function showDailyVerse() {
 showDailyVerse();
 
 // =============================================
-// 3. Helper Functions (Type Normalize, YouTube, WhatsApp)
+// 3. Helper Functions (Type Normalize, YouTube, WhatsApp, Lyrics Toggle)
 // =============================================
 function getItemType(item) {
   const raw = item.content_type || item.type || '';
@@ -63,13 +63,29 @@ function getWhatsAppShareLink(title, type) {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
+function toggleLyrics(id, btn) {
+  const box = document.getElementById(id);
+  if (!box) return;
+  if (box.style.display === 'none' || !box.style.display) {
+    box.style.display = 'block';
+    btn.innerText = '🔼 లిరిక్స్ హైడ్ చేయండి';
+  } else {
+    box.style.display = 'none';
+    btn.innerText = '📜 లిరిక్స్ చూడండి';
+  }
+}
+
 // =============================================
-// 4. కార్డ్ HTML తయారు చేసే ఫంక్షన్ (Audio/Video Players తో)
+// 4. కార్డ్ HTML తయారు చేసే ఫంక్షన్ (Audio/Video Players + Lyrics Button)
 // =============================================
 function createCardHTML(item) {
   let mediaHTML = '';
   const url = item.file_url || item.url || '';
   const itemType = getItemType(item);
+
+  // పాటలకు లిరిక్స్ తీసుకునే కోడ్ (ఏ కాలమ్ పేరులో ఉన్నా తీసుకుంటుంది)
+  const lyricsText = item.lyrics || item.content || item.description || '';
+  const lyricsId = `lyrics-${item.id || Math.random().toString(36).slice(2)}`;
 
   if (itemType === 'song' && url) {
     mediaHTML = `<audio controls preload="none" src="${url}"></audio>`;
@@ -78,6 +94,17 @@ function createCardHTML(item) {
     if (embedUrl) {
       mediaHTML = `<iframe src="${embedUrl}" allowfullscreen loading="lazy"></iframe>`;
     }
+  }
+
+  // పాట అయితే బటన్ + దాగిన లిరిక్స్ బాక్స్ చూపిస్తుంది; మిగతా వాటికి నేరుగా కంటెంట్ చూపిస్తుంది
+  let contentHTML = '';
+  let lyricsBtnHTML = '';
+
+  if (itemType === 'song' && lyricsText) {
+    lyricsBtnHTML = `<button type="button" class="lyrics-btn" onclick="toggleLyrics('${lyricsId}', this)">📜 లిరిక్స్ చూడండి</button>`;
+    contentHTML = `<div id="${lyricsId}" class="lyrics-box" style="display: none;">${lyricsText}</div>`;
+  } else if (item.content) {
+    contentHTML = `<p class="content-preview">${item.content}</p>`;
   }
 
   const fileLinkHTML = (url && itemType !== 'video')
@@ -94,12 +121,13 @@ function createCardHTML(item) {
       </div>
       <h3>${item.title || ''}</h3>
       ${item.scripture ? `<p><strong>వాక్యం:</strong> ${item.scripture}</p>` : ''}
-      ${item.content ? `<p class="content-preview">${item.content}</p>` : ''}
       ${mediaHTML}
       <div class="card-actions">
+        ${lyricsBtnHTML}
         ${fileLinkHTML}
         <a href="${shareUrl}" target="_blank" class="whatsapp-btn">📲 WhatsApp షేర్</a>
       </div>
+      ${contentHTML}
     </div>
   `;
 }
@@ -161,7 +189,8 @@ function renderFilteredList() {
     const matchesSearch =
       (item.title || '').toLowerCase().includes(searchTerm) ||
       (item.scripture || '').toLowerCase().includes(searchTerm) ||
-      (item.content || '').toLowerCase().includes(searchTerm);
+      (item.content || '').toLowerCase().includes(searchTerm) ||
+      (item.lyrics || '').toLowerCase().includes(searchTerm);
     return matchesType && matchesSearch;
   });
 
