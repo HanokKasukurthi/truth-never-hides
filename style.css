@@ -106,3 +106,93 @@ body.dark-mode select {
 .whatsapp-btn:hover {
   background-color: #1ebe57;
 }
+
+/* Hero Banner with Background Image */
+.hero {
+  background: linear-gradient(rgba(15, 23, 42, 0.72), rgba(30, 58, 95, 0.80)),
+              url('https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+  color: white;
+  text-align: center;
+  padding: 65px 20px;
+  border-radius: 12px;
+  margin-bottom: 28px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+.hero h2 {
+  font-size: 2rem;
+  margin: 0 0 10px 0;
+  color: #ffd166;
+}
+.hero p {
+  font-size: 1.1rem;
+  max-width: 680px;
+  margin: 0 auto 20px auto;
+  line-height: 1.6;
+  color: #f1f5f9;
+}
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.hero-btn {
+  background: #ffd166;
+  color: #1e3a5f;
+  text-decoration: none;
+  padding: 10px 18px;
+  border-radius: 25px;
+  font-weight: bold;
+  font-size: 0.95rem;
+}
+.hero-btn.secondary {
+  background: rgba(255, 255, 255, 0.18);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Home Page Category Sections */
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 30px 0 14px 0;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 8px;
+}
+body.dark-mode .section-header {
+  border-bottom-color: #334155;
+}
+.section-header h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.view-all-link {
+  color: #1e3a5f;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+body.dark-mode .view-all-link {
+  color: #ffd166;
+}
+
+/* Embedded Audio & YouTube Video inside Cards */
+.card audio {
+  width: 100%;
+  margin-top: 10px;
+}
+.card iframe {
+  width: 100%;
+  height: 190px;
+  border: none;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  align-items: center;
+}

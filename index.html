@@ -1,4 +1,4 @@
-
+<!-- 
 <!DOCTYPE html>
 <html lang="te">
 <head>
@@ -76,4 +76,84 @@
   }
 </script>
 </body>
-</html>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Truth Never Hides - తెలుగు బైబిల్ స్టడీ & మీడియా హబ్</title>
+  <meta name="description" content="Truth Never Hides - తెలుగు బైబిల్ స్టడీ, ప్రసంగాలు, కామెంటరీలు, బైబిల్ మ్యాప్స్, టైమ్‌లైన్స్, పాటలు మరియు ప్రార్థన విజ్ఞప్తులు.">
+  <meta name="theme-color" content="#1e3a5f">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✝️</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body data-page="home">
+  <header>
+    <h1>✝️ Truth Never Hides</h1>
+    <nav>
+      <a href="index.html">హోమ్</a>
+      <a href="sermons.html">ప్రసంగాలు</a>
+      <a href="songs.html">పాటలు</a>
+      <a href="videos.html">వీడియోలు</a>
+      <a href="study-bible.html">స్టడీ బైబిల్</a>
+      <a href="maps-timelines.html">మ్యాప్స్</a>
+      <a href="prayer.html">ప్రార్థన</a>
+      <a href="admin.html">అడ్మిన్</a>
+      <button id="darkModeBtn" class="dark-toggle" title="డార్క్ మోడ్">🌙</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Hero Banner with Background Image -->
+    <section class="hero">
+      <h2>సత్యం ఎప్పటికీ దాగదు</h2>
+      <p>తెలుగు బైబిల్ స్టడీ, లోతైన ప్రసంగాలు, కామెంటరీలు, ఆడియో పాటలు, వీడియోలు మరియు బైబిల్ మ్యాప్స్ అన్నీ ఒకే వేదికపై.</p>
+      <div class="hero-buttons">
+        <a href="sermons.html" class="hero-btn">ప్రసంగాలు చదవండి</a>
+        <a href="study-bible.html" class="hero-btn secondary">స్టడీ బైబిల్</a>
+        <a href="prayer.html" class="hero-btn secondary">ప్రార్థన విజ్ఞప్తి</a>
+      </div>
+    </section>
+
+    <!-- నేటి వాక్యం -->
+    <section class="daily-verse">
+      <h2>✨ నేటి వాక్యం (Daily Verse)</h2>
+      <p id="verseText">లోడ్ అవుతోంది...</p>
+      <small id="verseRef"></small>
+    </section>
+
+    <!-- 1. ప్రసంగాలు (3 శాంపిల్స్) -->
+    <div class="section-header">
+      <h3>📖 తాజా ప్రసంగాలు (Sermons)</h3>
+      <a href="sermons.html" class="view-all-link">అన్నీ చూడండి →</a>
+    </div>
+    <div id="sampleSermons" class="grid"><p>లోడ్ అవుతోంది...</p></div>
+
+    <!-- 2. ఆడియో పాటలు (3 శాంపిల్స్) -->
+    <div class="section-header">
+      <h3>🎵 ఆడియో పాటలు (Songs)</h3>
+      <a href="songs.html" class="view-all-link">అన్నీ చూడండి →</a>
+    </div>
+    <div id="sampleSongs" class="grid"><p>లోడ్ అవుతోంది...</p></div>
+
+    <!-- 3. వీడియోలు (3 శాంపిల్స్) -->
+    <div class="section-header">
+      <h3>🎬 వీడియోలు (Videos)</h3>
+      <a href="videos.html" class="view-all-link">అన్నీ చూడండి →</a>
+    </div>
+    <div id="sampleVideos" class="grid"><p>లోడ్ అవుతోంది...</p></div>
+
+    <!-- 4. స్టడీ బైబిల్ / కామెంటరీలు (3 శాంపిల్స్) -->
+    <div class="section-header">
+      <h3>📚 స్టడీ బైబిల్ & కామెంటరీలు</h3>
+      <a href="study-bible.html" class="view-all-link">అన్నీ చూడండి →</a>
+    </div>
+    <div id="sampleStudy" class="grid"><p>లోడ్ అవుతోంది...</p></div>
+  </main>
+
+  <footer>
+    <p>&copy; 2027
