@@ -41,12 +41,13 @@ showDailyVerse();
 // =============================================
 // 3. Helper Functions (Type Normalize, YouTube, WhatsApp)
 // =============================================
-function normalizeType(rawType) {
-  const t = (rawType || '').toString().toLowerCase().trim();
-  if (t.startsWith('song') || t.includes('audio') || t.includes('mp3')) return 'song';
-  if (t.startsWith('sermon')) return 'sermon';
-  if (t.startsWith('video') || t.includes('youtube')) return 'video';
-  if (t.startsWith('commentary') || t.includes('study') || t.includes('bible')) return 'commentary';
+function getItemType(item) {
+  const raw = item.content_type || item.type || '';
+  const t = raw.toString().toLowerCase().trim();
+  if (t.startsWith('song') || t.includes('audio') || t.includes('mp3') || t.includes('music') || t.includes('పాట')) return 'song';
+  if (t.startsWith('sermon') || t.includes('ప్రసంగ')) return 'sermon';
+  if (t.startsWith('video') || t.includes('youtube') || t.includes('వీడియో')) return 'video';
+  if (t.startsWith('commentary') || t.includes('study') || t.includes('bible') || t.includes('కామెంటరీ') || t.includes('స్టడీ')) return 'commentary';
   return t;
 }
 
@@ -67,8 +68,8 @@ function getWhatsAppShareLink(title, type) {
 // =============================================
 function createCardHTML(item) {
   let mediaHTML = '';
-  const url = item.file_url || '';
-  const itemType = normalizeType(item.type);
+  const url = item.file_url || item.url || '';
+  const itemType = getItemType(item);
 
   if (itemType === 'song' && url) {
     mediaHTML = `<audio controls preload="none" src="${url}"></audio>`;
@@ -138,9 +139,9 @@ async function loadContents() {
 function renderSection(elementId, type, limit) {
   const container = document.getElementById(elementId);
   if (!container) return;
-  const targetType = normalizeType(type);
+  const targetType = type.toLowerCase().trim();
   const filtered = allItems
-    .filter(item => normalizeType(item.type) === targetType)
+    .filter(item => getItemType(item) === targetType)
     .slice(0, limit);
   container.innerHTML = filtered.length
     ? filtered.map(createCardHTML).join('')
@@ -152,11 +153,11 @@ function renderFilteredList() {
   if (!listEl) return;
 
   const pageType = document.body.dataset.pageType || 'All';
-  const targetType = pageType === 'All' ? 'All' : normalizeType(pageType);
+  const targetType = pageType === 'All' ? 'All' : pageType.toLowerCase().trim();
   const searchTerm = (document.getElementById('searchInput')?.value || '').toLowerCase();
 
   const filtered = allItems.filter(item => {
-    const matchesType = targetType === 'All' || normalizeType(item.type) === targetType;
+    const matchesType = targetType === 'All' || getItemType(item) === targetType;
     const matchesSearch =
       (item.title || '').toLowerCase().includes(searchTerm) ||
       (item.scripture || '').toLowerCase().includes(searchTerm) ||
