@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ప్రార్థన విజ్ఞప్తి</title>
+  <title>ప్రార్థన విజ్ఞప్తి - Truth Never Hides</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -12,17 +12,32 @@
     <h1>🙏 ప్రార్థన విజ్ఞప్తులు</h1>
     <nav>
       <a href="index.html">హోమ్</a>
-      <a href="prayer.html">ప్రార్థన విజ్ఞప్తి</a>
+      <a href="prayer.html" class="active">ప్రార్థన విజ్ఞప్తి</a>
       <a href="auth.html">లాగిన్ / సైన్ అప్</a>
     </nav>
   </header>
-  <main class="container">
+
+  <section class="prayer-hero">
+    <div class="prayer-hero-content">
+      <h2>మీ కోసం మేము ప్రార్థిస్తున్నాము</h2>
+      <p>"నీతిమంతుని విజ్ఞాపన మనఃపూర్వకమైనదై బహు బలము గలదై యుండును." — యాకోబు 5:16</p>
+    </div>
+  </section>
+
+  <div class="prayer-wrapper">
     <form id="prayerForm">
       <h2>మీ ప్రార్థన అవసరాన్ని మాతో పంచుకోండి</h2>
-      <input type="text" id="pr_name" placeholder="మీ పేరు" required>
-      <input type="tel" id="pr_phone" placeholder="ఫోన్ నంబర్ (Optional)">
-      <input type="email" id="pr_email" placeholder="ఈమెయిల్ అడ్రస్ (Optional)">
-      <input type="text" id="pr_city" placeholder="ఊరు / నగరం">
+
+      <div class="form-row-2">
+        <input type="text" id="pr_name" placeholder="మీ పేరు *" required>
+        <input type="tel" id="pr_phone" placeholder="ఫోన్ నంబర్ (Optional)">
+      </div>
+
+      <div class="form-row-2">
+        <input type="email" id="pr_email" placeholder="ఈమెయిల్ అడ్రస్ (Optional)">
+        <input type="text" id="pr_city" placeholder="ఊరు / నగరం">
+      </div>
+
       <select id="pr_category" required>
         <option value="ఆరోగ్యం">ఆరోగ్యం</option>
         <option value="కుటుంబం">కుటుంబం</option>
@@ -30,16 +45,23 @@
         <option value="ఆత్మీయ జీవితం">ఆత్మీయ జీవితం</option>
         <option value="ఇతరములు">ఇతరములు</option>
       </select>
+
       <textarea id="pr_text" rows="4" placeholder="మీ ప్రార్థన విజ్ఞప్తిని ఇక్కడ రాయండి..." required></textarea>
-      <label style="display:flex; align-items:center; gap:8px;">
-        <input type="checkbox" id="pr_private" style="width:auto;">
-        ఇది ప్రైవేట్ (కేవలం అడ్మిన్ మాత్రమే చూడాలి)
+
+      <label class="private-toggle">
+        <input type="checkbox" id="pr_private">
+        <span>🔒 ఇది ప్రైవేట్ (కేవలం అడ్మిన్ మాత్రమే చూడాలి)</span>
       </label>
-      <button type="submit" class="btn-primary">ప్రార్థన విజ్ఞప్తి పంపండి</button>
+
+      <button type="submit" class="btn-primary" style="width:100%;">🙏 ప్రార్థన విజ్ఞప్తి పంపండి</button>
     </form>
-    <h2>పబ్లిక్ ప్రార్థన విజ్ఞప్తులు</h2>
+  </div>
+
+  <h2 class="section-heading">🌍 పబ్లిక్ ప్రార్థన విజ్ఞప్తులు</h2>
+  <div class="public-prayers-wrap">
     <div id="publicPrayers" class="grid"></div>
-  </main>
+  </div>
+
   <script src="config.js"></script>
   <script>
     document.getElementById('prayerForm').addEventListener('submit', async (e) => {
@@ -57,7 +79,7 @@
         status: 'pending'
       }]);
       if (error) return alert('Error: ' + error.message);
-      alert('మీ ప్రార్థన విజ్ఞప్తి అందింది!');
+      alert('మీ ప్రార్థన విజ్ఞప్తి అందింది! మేము మీ కోసం ప్రార్థిస్తాము.');
       document.getElementById('prayerForm').reset();
       loadPublicPrayers();
     });
@@ -71,12 +93,16 @@
 
       document.getElementById('publicPrayers').innerHTML = (data || []).map(p => `
         <div class="card">
-          <span class="badge">${p.category}</span>
-          <h4>${p.name} (${p.city || '-'})</h4>
-          <p>${p.request_text}</p>
-          <small>స్టేటస్: ${p.status === 'prayed' ? '✅ ప్రార్థించబడింది (Prayed)' : '⏳ వేచి ఉంది (Pending)'}</small>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="badge">${p.category}</span>
+            <small style="font-weight:600; color:${p.status === 'prayed' || p.status === 'Prayed ✓' ? '#16a34a' : '#d97706'};">
+              ${p.status === 'prayed' || p.status === 'Prayed ✓' ? '✅ ప్రార్థించబడింది' : '⏳ వేచి ఉంది'}
+            </small>
+          </div>
+          <h4 style="margin:6px 0;">${p.name} <span style="font-weight:400; color:#64748b;">(${p.city || '-'})</span></h4>
+          <p style="line-height:1.6;">${p.request_text}</p>
         </div>
-      `).join('');
+      `).join('') || '<p style="color:#64748b;">ఇంకా పబ్లిక్ ప్రార్థన విజ్ఞప్తులు లేవు.</p>';
     }
     loadPublicPrayers();
   </script>

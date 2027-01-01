@@ -17,6 +17,10 @@
     </nav>
   </header>
   <main class="container">
+    <div id="redirectNotice" class="card" style="display:none; margin-bottom: 16px; border-left: 4px solid #2563eb;">
+      <p style="margin:0;">🔒 పూర్తి కంటెంట్ చూడటానికి దయచేసి <strong>లాగిన్</strong> లేదా <strong>సైన్ అప్</strong> అవ్వండి.</p>
+    </div>
+
     <div id="userStatus" class="card" style="display:none; margin-bottom: 20px;">
       <h3>స్వాగతం, <span id="userNameDisplay"></span>!</h3>
       <button onclick="logoutUser()" class="btn-danger">లాగౌట్ (Logout)</button>
@@ -44,42 +48,60 @@
   </main>
   <script src="config.js"></script>
   <script>
+    const params = new URLSearchParams(window.location.search);
+    const nextPage = params.get('next');
+
+    if (nextPage) {
+      document.getElementById('redirectNotice').style.display = 'block';
+    }
+
+    function redirectAfterAuth() {
+      window.location.href = nextPage || 'index.html';
+    }
+
     document.getElementById('signupForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const email = document.getElementById('su_email').value;
+      const email = document.getElementById('su_email').value.trim();
       const password = document.getElementById('su_password').value;
       const { data, error } = await supabaseClient.auth.signUp({ email, password });
       if (error) return alert('Sign Up Error: ' + error.message);
       if (data.user) {
         await supabaseClient.from('profiles').insert([{
           id: data.user.id,
-          full_name: document.getElementById('su_name').value,
+          full_name: document.getElementById('su_name').value.trim(),
           email: email,
-          phone: document.getElementById('su_phone').value,
-          city: document.getElementById('su_city').value,
-          church_name: document.getElementById('su_church').value,
+          phone: document.getElementById('su_phone').value.trim(),
+          city: document.getElementById('su_city').value.trim(),
+          church_name: document.getElementById('su_church').value.trim(),
           dob: document.getElementById('su_dob').value || null
         }]);
         alert('అకౌంట్ క్రియేట్ అయింది!');
-        checkUser();
+        if (data.session) {
+          redirectAfterAuth();
+        } else {
+          checkUser();
+        }
       }
     });
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const { error } = await supabaseClient.auth.signInWithPassword({
-        email: document.getElementById('li_email').value,
+        email: document.getElementById('li_email').value.trim(),
         password: document.getElementById('li_password').value
       });
       if (error) return alert('Login Error: ' + error.message);
       alert('సక్సెస్‌ఫుల్‌గా లాగిన్ అయ్యారు!');
-      checkUser();
+      redirectAfterAuth();
     });
 
     async function checkUser() {
       const { data: { user } } = await supabaseClient.auth.getUser();
       document.getElementById('userStatus').style.display = user ? 'block' : 'none';
-      if (user) document.getElementById('userNameDisplay').innerText = user.email;
+      if (user) {
+        document.getElementById('userNameDisplay').innerText = user.email;
+        if (nextPage) redirectAfterAuth();
+      }
     }
     window.logoutUser = async () => { await supabaseClient.auth.signOut(); checkUser(); };
     checkUser();

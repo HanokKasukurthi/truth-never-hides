@@ -7,7 +7,11 @@ form.addEventListener('submit', async (e) => {
 
   const file = document.getElementById('fileInput').files[0];
   if (file) {
-    const fileName = `${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+    const ext = file.name.split('.').pop().toLowerCase();
+const safeBase = file.name
+  .replace(/\.[^/.]+$/, '')
+  .replace(/[^a-zA-Z0-9_-]/g, '');
+const fileName = `${Date.now()}_${safeBase || 'file'}.${ext}`;
     const { error: uploadError } = await supabaseClient.storage.from('sermon-files').upload(fileName, file);
     if (uploadError) return alert('File Upload Error: ' + uploadError.message);
     const { data: urlData } = supabaseClient.storage.from('sermon-files').getPublicUrl(fileName);

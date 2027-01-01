@@ -80,6 +80,7 @@ function playYouTube(container, videoId) {
 }
 
 // =============================================
+// =============================================
 // 4. కార్డ్ HTML తయారు చేసే ఫంక్షన్ (Audio + Video + Thumbnail + Lyrics)
 // =============================================
 function createCardHTML(item) {
@@ -105,20 +106,20 @@ function createCardHTML(item) {
   const lyricsId = `lyrics-${item.id || Math.random().toString(36).slice(2)}`;
 
   if (itemType === 'song' && fileUrl) {
-    mediaHTML = `<audio controls preload="none" src="${fileUrl}"></audio>`;
+    mediaHTML = `<audio controls preload="none" src="${fileUrl}" onclick="event.stopPropagation();"></audio>`;
   } else if (itemType === 'video') {
     // 1) YouTube లింక్ ఉందేమో చెక్ చేస్తుంది -> Thumbnail + Play Button
     const ytId = getYouTubeId(ytUrl) || getYouTubeId(fileUrl);
     if (ytId) {
       mediaHTML = `
-        <div class="video-thumb" onclick="playYouTube(this, '${ytId}')" title="వీడియో ప్లే చేయండి">
+        <div class="video-thumb" onclick="event.stopPropagation(); playYouTube(this, '${ytId}')" title="వీడియో ప్లే చేయండి">
           <img src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${item.title || 'Video'}" loading="lazy">
           <div class="play-overlay">▶</div>
         </div>
       `;
     } else if (fileUrl) {
       // 2) డైరెక్ట్ వీడియో ఫైల్ (MP4/WebM) అప్‌లోడ్ చేసి ఉంటే -> <video> player
-      mediaHTML = `<video controls preload="metadata" src="${fileUrl}"></video>`;
+      mediaHTML = `<video controls preload="metadata" src="${fileUrl}" onclick="event.stopPropagation();"></video>`;
     }
   }
 
@@ -127,20 +128,21 @@ function createCardHTML(item) {
   let lyricsBtnHTML = '';
 
   if (itemType === 'song' && lyricsText) {
-    lyricsBtnHTML = `<button type="button" class="lyrics-btn" onclick="toggleLyrics('${lyricsId}', this)">📜 లిరిక్స్ చూడండి</button>`;
-    contentHTML = `<div id="${lyricsId}" class="lyrics-box" style="display: none;">${lyricsText}</div>`;
+    lyricsBtnHTML = `<button type="button" class="lyrics-btn" onclick="event.stopPropagation(); toggleLyrics('${lyricsId}', this)" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center; gap:6px;">📜 లిరిక్స్ చూడండి</button>`;
+    contentHTML = `<div id="${lyricsId}" class="lyrics-box" style="display: none;" onclick="event.stopPropagation();">${lyricsText}</div>`;
   } else if (item.content && itemType !== 'song') {
     contentHTML = `<p class="content-preview">${item.content}</p>`;
   }
 
-  const fileLinkHTML = (activeUrl && itemType !== 'video')
-    ? `<a href="${activeUrl}" target="_blank" class="file-link">📄 ఫైల్ / PDF చూడండి</a>`
-    : (activeUrl ? `<a href="${activeUrl}" target="_blank" class="file-link">▶️ ${getYouTubeId(activeUrl) ? 'YouTube లో చూడండి' : 'వీడియో ఓపెన్ చేయండి'}</a>` : '');
-
   const shareUrl = getWhatsAppShareLink(item.title || '', itemType.toUpperCase());
 
+  // కార్డ్ క్లిక్ చేస్తే నేరుగా ఫైల్/PDF ఓపెన్ అవ్వడానికి
+  const safeTitle = (item.title || '').replace(/'/g, "\\'");
+  const encodedText = encodeURIComponent(lyricsText || item.body_text || item.content || '');
+  const cardClick = `onclick="openMediaModal('${safeTitle}', '${activeUrl}', '${itemType}', '${encodedText}')"`;
+
   return `
-    <div class="card">
+    <div class="card" ${cardClick} style="cursor:${activeUrl ? 'pointer' : 'default'};">
       <div class="card-meta">
         <span class="badge">${itemType.toUpperCase()}</span>
         ${item.category ? `<span class="badge secondary">${item.category}</span>` : ''}
@@ -148,10 +150,14 @@ function createCardHTML(item) {
       <h3>${item.title || ''}</h3>
       ${item.scripture ? `<p><strong>వాక్యం:</strong> ${item.scripture}</p>` : ''}
       ${mediaHTML}
-      <div class="card-actions">
+      <div class="card-actions" style="display:flex; align-items:center; gap:10px; margin-top:12px;">
         ${lyricsBtnHTML}
-        ${fileLinkHTML}
-        <a href="${shareUrl}" target="_blank" class="whatsapp-btn">📲 WhatsApp షేర్</a>
+        <a href="${shareUrl}" target="_blank" title="WhatsApp షేర్" onclick="event.stopPropagation();"
+           style="background:#25D366; color:#fff; width:40px; height:40px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; flex-shrink:0;">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.12c-.24.68-1.42 1.3-1.95 1.38-.5.07-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.2-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1-2.41.26-.29.57-.36.76-.36.19 0 .38 0 .55.01.18.01.41-.07.64.49.24.58.81 1.99.88 2.13.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.29-.12.57.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.64-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.68-.17 1.36z"/>
+          </svg>
+        </a>
       </div>
       ${contentHTML}
     </div>
@@ -229,3 +235,159 @@ const searchInput = document.getElementById('searchInput');
 if (searchInput) searchInput.addEventListener('input', renderFilteredList);
 
 loadContents();
+
+async function setupAuthNav() {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  const nav = document.querySelector('header nav');
+  if (!nav) return;
+
+  // Already button unte duplicate kakunda remove cheyadam
+  const oldBtn = document.getElementById('navAuthBtn');
+  if (oldBtn) oldBtn.remove();
+
+  if (user) {
+    // User Login ayyi unte -> Logout button chupinchu
+    const logoutBtn = document.createElement('button');
+    logoutBtn.id = 'navAuthBtn';
+    logoutBtn.innerText = 'లాగౌట్ (Logout)';
+    logoutBtn.style.cssText = 'background:#dc2626; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:14px; margin-left:8px;';
+    logoutBtn.onclick = async () => {
+      if (!confirm('మీరు లాగౌట్ అవ్వాలనుకుంటున్నారా?')) return;
+      await supabaseClient.auth.signOut();
+      window.location.href = 'index.html';
+    };
+    nav.appendChild(logoutBtn);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', setupAuthNav);
+
+// =============================================
+// 6. Professional In-Page Modal Viewer (PDF / Video / Lyrics)
+// =============================================
+function ensureMediaModal() {
+  if (document.getElementById('mediaModal')) return;
+  const modalHTML = `
+    <div id="mediaModal" onclick="if(event.target===this) closeMediaModal()"
+         style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+      <div style="background:#fff; color:#111; width:100%; max-width:850px; max-height:90vh; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid #e5e7eb; background:#f8fafc;">
+          <h3 id="modalTitle" style="margin:0; font-size:18px; color:#0f172a;"></h3>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <a id="modalDownloadBtn" href="#" target="_blank" download
+               style="display:none; background:#2563eb; color:#fff; padding:6px 12px; border-radius:6px; text-decoration:none; font-size:13px;">
+               ⬇️ ఓపెన్ / డౌన్‌లోడ్
+            </a>
+            <button onclick="closeMediaModal()"
+                    style="background:#ef4444; color:#fff; border:none; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:16px; line-height:1;">
+              ✕
+            </button>
+          </div>
+        </div>
+        <div id="modalBody" style="padding:18px; overflow-y:auto; flex:1;"></div>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeMediaModal();
+  });
+}
+
+window.openMediaModal = function (title, url, type, textContent) {
+  ensureMediaModal();
+  const modal = document.getElementById('mediaModal');
+  const body = document.getElementById('modalBody');
+  const dlBtn = document.getElementById('modalDownloadBtn');
+
+  document.getElementById('modalTitle').innerText = title || 'వివరాలు';
+
+  if (url) {
+    dlBtn.href = url;
+    dlBtn.style.display = 'inline-block';
+  } else {
+    dlBtn.style.display = 'none';
+  }
+
+  const ytId = getYouTubeId(url);
+  if (ytId) {
+    body.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1" allowfullscreen style="width:100%; height:450px; border:none; border-radius:8px;"></iframe>`;
+  } else if (url && url.toLowerCase().includes('.pdf')) {
+    body.innerHTML = `<iframe src="${url}" style="width:100%; height:72vh; border:none; border-radius:8px;"></iframe>`;
+  } else if (type === 'song') {
+    body.innerHTML = `
+      ${url ? `<audio controls autoplay src="${url}" style="width:100%; margin-bottom:16px;"></audio>` : ''}
+      ${textContent ? `<div style="white-space:pre-line; line-height:1.8; font-size:16px;">${decodeURIComponent(textContent)}</div>` : '<p>లిరిక్స్ అందుబాటులో లేవు.</p>'}
+    `;
+  } else {
+    body.innerHTML = textContent
+      ? `<div style="white-space:pre-line; line-height:1.8; font-size:16px;">${decodeURIComponent(textContent)}</div>`
+      : (url ? `<a href="${url}" target="_blank">ఫైల్ ఓపెన్ చేయండి</a>` : '<p>కంటెంట్ అందుబాటులో లేదు.</p>');
+  }
+
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+};
+
+window.closeMediaModal = function () {
+  const modal = document.getElementById('mediaModal');
+  if (!modal) return;
+  modal.style.display = 'none';
+  document.getElementById('modalBody').innerHTML = ''; // Audio / Video stop cheyadaniki
+  document.body.style.overflow = '';
+};
+
+// =============================================
+// 7. Auto Active Nav Tab + Professional Footer
+// =============================================
+function enhanceHeaderAndFooter() {
+  // 1) Active Tab Highlight
+  const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+  document.querySelectorAll('header nav a').forEach(link => {
+    const href = link.getAttribute('href');
+    if (href === currentPage || (currentPage === '' && href === 'index.html')) {
+      link.classList.add('active');
+    } else {
+      link.classList.remove('active');
+    }
+  });
+
+  // 2) Replace old footer with Modern 3-Column Footer
+  const oldFooter = document.querySelector('footer');
+  if (oldFooter) oldFooter.remove();
+
+  const footerHTML = `
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h3>✝️ Truth Never Hides</h3>
+          <p>"సత్యమును గ్రహించెదరు; అప్పుడు సత్యము మిమ్మును స్వతంత్రులనుగా చేయును." — యోహాను 8:32</p>
+        </div>
+        <div class="footer-col">
+          <h4>త్వరిత లింకులు</h4>
+          <ul class="footer-links">
+            <li><a href="index.html">హోమ్</a></li>
+            <li><a href="sermons.html">ప్రసంగాలు (Sermons)</a></li>
+            <li><a href="songs.html">పాటలు (Songs)</a></li>
+            <li><a href="videos.html">వీడియోలు (Videos)</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>మరిన్ని సేవలు</h4>
+          <ul class="footer-links">
+            <li><a href="study-bible.html">స్టడీ బైబిల్ & కామెంటరీ</a></li>
+            <li><a href="prayer.html">ప్రార్థన విజ్ఞప్తి</a></li>
+            <li><a href="auth.html">లాగిన్ / సైన్ అప్</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        © 2027 Truth Never Hides • దేవుని మహిమ నిమిత్తం రూపొందించబడింది.
+      </div>
+    </footer>
+  `;
+  document.body.insertAdjacentHTML('beforeend', footerHTML);
+}
+
+document.addEventListener('DOMContentLoaded', enhanceHeaderAndFooter);
