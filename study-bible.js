@@ -2,11 +2,15 @@
 // Truth Never Hides - Study Bible Reader Logic
 // =============================================
 
-const BIBLE_BOOKS = [
-  { id: 'james', name: 'యాకోబు పత్రిక (James)' }
-  // తర్వాత కొత్త పుస్తకాలు యాడ్ చేసినప్పుడు ఇక్కడ ఆ లైన్ యాడ్ చేయండి:
-  // { id: 'john', name: 'యోహాను సువార్త (John)' }
-];
+// const BIBLE_BOOKS = [
+//   { id: 'james', name: 'యాకోబు పత్రిక (James)' }
+//   // తర్వాత కొత్త పుస్తకాలు యాడ్ చేసినప్పుడు ఇక్కడ ఆ లైన్ యాడ్ చేయండి:
+//   // { id: 'john', name: 'యోహాను సువార్త (John)' }
+// ];
+
+const BIBLE_BOOKS = (typeof ALL_BIBLE_BOOKS !== 'undefined')
+  ? ALL_BIBLE_BOOKS.filter(b => b.available)
+  : [{ id: 'james', name: 'యాకోబు పత్రిక (James)' }];
 
 let currentBookData = null;
 let currentBookId = 'james';

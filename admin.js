@@ -83,26 +83,88 @@ async function loadMembers() {
 }
 
 async function loadAdminPrayers() {
-  const { data } = await supabaseClient.from('prayer_requests').select('*').order('created_at', { ascending: false });
-  document.getElementById('adminPrayersList').innerHTML = (data || []).map(p => `
-    <div class="card">
-      <span class="badge">${p.is_private ? '🔒 PRIVATE' : '🌍 PUBLIC'}</span>
-      <span class="badge">${p.category}</span>
-      <h4>${p.name} (${p.phone || '-'}) - ${p.city || '-'}</h4>
-      <p>${p.request_text}</p>
-      <button onclick="markPrayed(${p.id})" class="btn-primary">Prayed ✓</button>
-    </div>
-  `).join('');
+  const { data } = await supabaseClient
+    .from('prayer_requests')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  document.getElementById('adminPrayersList').innerHTML = (data || []).map(p => {
+    const cleanPhone = (p.phone || '').replace(/\D/g, '');
+    const waNumber = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+
+    const waMsg = encodeURIComponent(
+      `షాలోమ్ ${p.name} గారు, మీ ప్రార్థన విజ్ఞప్తి మాకు అందింది. Truth Never Hides బృందం మీ కోసం ప్రార్థిస్తోంది. 🙏`
+    );
+    const mailSubject = encodeURIComponent('మీ ప్రార్థన విజ్ఞప్తి - Truth Never Hides');
+    const mailBody = encodeURIComponent(
+      `షాలోమ్ ${p.name} గారు,\n\nమీ ప్రార్థన విజ్ఞప్తి మాకు అందింది. మేము మీ కోసం ప్రార్థిస్తున్నాము.\n\nదేవుడు మిమ్మును ఆశీర్వదించును గాక,\nTruth Never Hides`
+    );
+
+    const isPrayed = p.status === 'prayed' || p.status === 'Prayed ✓';
+
+    return `
+      <div class="card">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+          <span class="badge">${p.is_private ? '🔒 PRIVATE' : '🌍 PUBLIC'}</span>
+          <span class="badge">${p.category}</span>
+          <span class="badge" style="background:${isPrayed ? '#16a34a' : '#d97706'}; color:#fff;">
+            ${isPrayed ? '✅ Prayed' : '⏳ Pending'}
+          </span>
+        </div>
+        <h4>${p.name} (${p.city || '-'})</h4>
+        <p style="font-size:14px; opacity:0.85;">
+          📞 ${p.phone || '-'} | ✉️ ${p.email || '-'}
+        </p>
+        <p>${p.request_text}</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          ${waNumber ? `
+            <a href="https://wa.me/${waNumber}?text=${waMsg}" target="_blank"
+               style="background:#25D366; color:#fff; padding:6px 12px; border-radius:6px; text-decoration:none; font-size:13px;">
+               💬 WhatsApp
+            </a>` : ''}
+
+          ${p.email ? `
+            <a href="mailto:${p.email}?subject=${mailSubject}&body=${mailBody}"
+               style="background:#2563eb; color:#fff; padding:6px 12px; border-radius:6px; text-decoration:none; font-size:13px;">
+               ✉️ Email
+            </a>` : ''}
+
+          <button onclick="markPrayed(${p.id}, '${isPrayed ? 'prayed' : 'pending'}')"
+             style="background:${isPrayed ? '#16a34a' : '#d97706'}; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:13px;">
+             ${isPrayed ? '↩️ Mark Pending' : '✅ Mark Prayed'}
+          </button>
+
+          <button onclick="deletePrayer(${p.id})" class="btn-danger"
+             style="padding:6px 12px; border-radius:6px; font-size:13px;">
+             🗑️ Delete
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
-window.markPrayed = async (id) => {
-  await supabaseClient.from('prayer_requests').update({ status: 'Prayed ✓' }).eq('id', id);
+window.markPrayed = async (id, currentStatus) => {
+  const newStatus = currentStatus === 'prayed' ? 'pending' : 'prayed';
+  const { error } = await supabaseClient
+    .from('prayer_requests')
+    .update({ status: newStatus })
+    .eq('id', id);
+
+  if (error) return alert('Update Error: ' + error.message);
   loadAdminPrayers();
 };
 
-// loadAdminList();
-// loadMembers();
-// loadAdminPrayers();
+window.deletePrayer = async (id) => {
+  if (!confirm('ఈ ప్రార్థన విజ్ఞప్తిని ఖచ్చితంగా డిలీట్ చేయాలా?')) return;
+  const { error } = await supabaseClient
+    .from('prayer_requests')
+    .delete()
+    .eq('id', id);
+
+  if (error) return alert('Delete Error: ' + error.message);
+  loadAdminPrayers();
+};
 
 // ఇక్కడ కేవలం మీ Admin Email మాత్రమే రాయండి (వేరే ఎవరూ లాగిన్ అవ్వలేరు)
 const ADMIN_EMAIL = 'hanokkasukurthi@gmail.com';

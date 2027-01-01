@@ -81,8 +81,16 @@
   </main>
 
   <script src="config.js"></script>
+  <script src="bible-books.js"></script>
   <script src="admin.js"></script>
   <script>
+
+    const commBookSelect = document.getElementById('commBook');
+    if (commBookSelect && typeof ALL_BIBLE_BOOKS !== 'undefined') {
+    commBookSelect.innerHTML = ALL_BIBLE_BOOKS
+    .map(b => `<option value="${b.id}">${b.name}${b.available ? '' : ' (త్వరలో)'}</option>`)
+    .join('');
+}
     const commForm = document.getElementById('commentaryForm');
     const commStatus = document.getElementById('commStatus');
 
