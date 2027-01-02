@@ -49,14 +49,16 @@
         <input type="file" id="fileInput" accept=".pdf,.mp3,.jpg,.png,.docx">
 
         <!-- Per-Card Background Image & Opacity -->
-        <label style="margin-top:8px;">🖼️ కార్డ్ బ్యాక్‌గ్రౌండ్ ఇమేజ్ అప్‌లోడ్ (Optional):</label>
-        <input type="file" id="bgImageInput" accept="image/*">
+        <!-- Per-Card Background Image (File Upload OR Direct URL) & Opacity -->
+<label style="margin-top:8px;">🖼️ కార్డ్ బ్యాక్‌గ్రౌండ్ ఇమేజ్ (Choose File లేదా URL):</label>
+<input type="file" id="bgImageInput" accept="image/*">
+<input type="url" id="bgImageUrlInput" placeholder="లేదా డైరెక్ట్ ఇమేజ్ URL పేస్ట్ చేయండి (https://... .jpg/.png)">
 
-        <label style="display:flex; justify-content:space-between; margin-top:8px;">
-          <span>🌫️ కార్డ్ ఒపాసిటీ (అక్షరాలు క్లియర్‌గా కనిపించడానికి):</span>
-          <strong id="bgOpacityVal">0.65</strong>
-        </label>
-        <input type="range" id="bgOpacity" min="0.2" max="0.95" step="0.02" value="0.65" style="width:100%; margin:4px 0 14px;">
+<label style="display:flex; justify-content:space-between; margin-top:8px;">
+  <span>🌫️ కార్డ్ ఒపాసిటీ (అక్షరాలు క్లియర్‌గా కనిపించడానికి):</span>
+  <strong id="bgOpacityVal">0.55</strong>
+</label>
+<input type="range" id="bgOpacity" min="0.2" max="0.95" step="0.02" value="0.55" style="width:100%; margin:4px 0 14px;">
 
         <button type="submit" class="btn-primary">సేవ్ చేయండి</button>
       </form>

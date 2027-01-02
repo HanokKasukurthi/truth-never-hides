@@ -34,9 +34,14 @@ form.addEventListener('submit', async (e) => {
   }
 
   // 2) Card Background Image Upload (Optional)
+ // 2) Card Background Image (File Upload OR Direct URL)
   const bgFileInput = document.getElementById('bgImageInput');
+  const bgUrlInput = document.getElementById('bgImageUrlInput');
   const bgFile = bgFileInput ? bgFileInput.files[0] : null;
+  const typedBgUrl = bgUrlInput ? bgUrlInput.value.trim() : '';
+
   if (bgFile) {
+    // Priority 1: Computer nunchi file upload chesi unte
     const ext = bgFile.name.split('.').pop().toLowerCase();
     const safeBase = bgFile.name
       .replace(/\.[^/.]+$/, '')
@@ -50,6 +55,9 @@ form.addEventListener('submit', async (e) => {
       .from('sermon-files')
       .getPublicUrl(bgFileName);
     bg_image_url = bgUrlData.publicUrl;
+  } else if (typedBgUrl) {
+    // Priority 2: Direct URL paste chesi unte
+    bg_image_url = typedBgUrl;
   }
 
   const payload = {
@@ -121,6 +129,9 @@ window.editItem = (item) => {
   document.getElementById('formTitle').innerText = 'కంటెంట్ ఎడిట్ చేయండి';
   window.scrollTo(0, 0);
 };
+
+const bgUrlInput = document.getElementById('bgImageUrlInput');
+  if (bgUrlInput) bgUrlInput.value = item.bg_image_url || '';
 
 window.deleteItem = async (id) => {
   if (!confirm('ఖచ్చితంగా డిలీట్ చేయాలా?')) return;
