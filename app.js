@@ -201,11 +201,12 @@ function createCardHTML(item) {
           <span class="badge" ${badgeStyle}>${itemType.toUpperCase()}</span>
           ${item.category ? `<span class="badge secondary" ${badgeStyle}>${item.category}</span>` : ''}
         </div>
+        ${itemType !== 'song' ? `
         <button type="button" onclick="event.stopPropagation(); toggleFavorite('${itemId}', this)"
                 title="${isFav ? 'ఇష్టమైన వాటి నుండి తీసివేయండి' : 'ఇష్టమైన వాటిలో చేర్చండి'}"
                 style="background:rgba(15,23,42,0.45); border:1px solid rgba(255,255,255,0.3); border-radius:50%; width:34px; height:34px; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
           ${isFav ? '❤️' : '🤍'}
-        </button>
+        </button>` : ''}
       </div>
       <h3 ${textStyle}>${item.title || ''}</h3>
       ${item.scripture || item.scripture_ref ? `<p ${subTextStyle}><strong>వాక్యం:</strong> ${item.scripture || item.scripture_ref}</p>` : ''}
