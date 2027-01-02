@@ -1,6 +1,6 @@
 const form = document.getElementById('contentForm');
 
-// Opacity slider live preview
+// Opacity slider live preview (conflict-free scoping)
 const bgOpacityInput = document.getElementById('bgOpacity');
 const bgOpacityVal = document.getElementById('bgOpacityVal');
 if (bgOpacityInput && bgOpacityVal) {
@@ -121,7 +121,6 @@ window.editItem = (item) => {
   document.getElementById('body_text').value = item.body_text || '';
   document.getElementById('youtube_url').value = item.youtube_url || '';
 
-  // FIX: Moved inside editItem function
   const bgUrlInput = document.getElementById('bgImageUrlInput');
   if (bgUrlInput) bgUrlInput.value = item.bg_image_url || '';
 
