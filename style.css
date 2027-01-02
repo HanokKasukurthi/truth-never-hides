@@ -1671,3 +1671,222 @@ form button {
   .tnh-pdf-shell { height: 100vh; border-radius: 0; }
   .tnh-divider, .tnh-zoom-label { display: none; }
 }
+
+/* =============================================
+   Real Book Flip PDF Reader (Truth Never Hides)
+   ============================================= */
+.tnh-book-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at center, #1e293b 0%, #0b1120 100%);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.tnh-book-shell {
+  width: 100%;
+  max-width: 1200px;
+  height: 94vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+}
+
+.tnh-book-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: #0f172a;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+  color: #f8fafc;
+}
+
+.tnh-book-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tnh-book-title {
+  font-weight: 600;
+  font-size: 15px;
+  color: #fef3c7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tnh-book-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tnh-b-btn {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.tnh-b-btn:hover { background: #334155; }
+.tnh-b-dl { background: #2563eb; border-color: #2563eb; }
+.tnh-b-close { background: #dc2626; border-color: #dc2626; }
+
+.tnh-b-pagejump {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.tnh-b-pagejump input {
+  width: 50px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid #475569;
+  background: #020617;
+  color: #fff;
+  text-align: center;
+  font-size: 13px;
+}
+
+.tnh-b-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.15);
+  margin: 0 2px;
+}
+
+.tnh-book-stage {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 12px;
+}
+
+.tnh-flipbook-container {
+  margin: 0 auto;
+}
+
+.tnh-book-page {
+  background: #fdfbf7;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.tnh-page-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.tnh-page-ph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  font-size: 14px;
+  background: #f8f5ef;
+}
+
+.tnh-page-num {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.tnh-side-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  width: 40px;
+  height: 54px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(15, 23, 42, 0.65);
+  color: #fef3c7;
+  font-size: 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tnh-side-arrow:hover { background: rgba(30, 41, 59, 0.9); }
+.tnh-side-arrow.left { left: 12px; }
+.tnh-side-arrow.right { right: 12px; }
+
+.tnh-book-loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fef3c7;
+  gap: 12px;
+  z-index: 30;
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.tnh-b-spinner {
+  width: 38px;
+  height: 38px;
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-top-color: #f59e0b;
+  border-radius: 50%;
+  animation: tnhBookSpin 0.8s linear infinite;
+}
+
+@keyframes tnhBookSpin { to { transform: rotate(360deg); } }
+
+.tnh-book-hint {
+  text-align: center;
+  font-size: 12px;
+  color: #94a3b8;
+  padding: 6px 10px;
+  background: #0f172a;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+@media (max-width: 767px) {
+  .tnh-book-overlay { padding: 0; }
+  .tnh-book-shell { height: 100vh; border-radius: 0; }
+  .tnh-side-arrow { display: none; }
+  .tnh-b-divider { display: none; }
+}
