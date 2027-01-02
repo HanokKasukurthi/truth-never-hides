@@ -651,3 +651,47 @@ renderFilteredList = function () {
   setTimeout(addFavoriteButtonsToCards, 50);
 };
 setTimeout(addFavoriteButtonsToCards, 600);
+
+// =============================================
+// 9. Dynamic Card Background Images & Opacity
+// =============================================
+async function applyDynamicCardStyles() {
+  const { data } = await supabaseClient.from('site_settings').select('*').eq('id', 1).single();
+  if (!data) return;
+
+  const op = data.card_opacity ?? 0.72;
+  const bgMap = {
+    SERMON: data.sermon_bg,
+    SONG: data.song_bg,
+    VIDEO: data.video_bg,
+    COMMENTARY: data.commentary_bg
+  };
+
+  document.querySelectorAll('.card').forEach(card => {
+    const badge = card.querySelector('.badge');
+    if (!badge) return;
+    const typeKey = badge.innerText.trim().toUpperCase();
+    const imgUrl = bgMap[typeKey];
+    if (!imgUrl) return;
+
+    card.style.backgroundImage = `linear-gradient(rgba(15, 23, 42, ${op}), rgba(15, 23, 42, ${op})), url('${imgUrl}')`;
+    card.style.backgroundSize = 'cover';
+    card.style.backgroundPosition = 'center';
+    card.style.color = '#ffffff';
+    card.style.border = '1px solid rgba(255,255,255,0.18)';
+
+    const h3 = card.querySelector('h3');
+    if (h3) h3.style.color = '#ffffff';
+    card.querySelectorAll('p, strong').forEach(el => {
+      if (!el.closest('.lyrics-box')) el.style.color = '#e2e8f0';
+    });
+  });
+}
+
+// Re-apply whenever cards load or filter changes
+const _origRenderFiltered = renderFilteredList;
+renderFilteredList = function () {
+  _origRenderFiltered();
+  setTimeout(applyDynamicCardStyles, 80);
+};
+setTimeout(applyDynamicCardStyles, 800);

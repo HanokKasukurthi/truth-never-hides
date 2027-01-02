@@ -208,3 +208,48 @@ window.adminLogout = async () => {
 };
 
 checkAdminSession();
+
+// =============================================
+// Card Background & Opacity Settings (Admin)
+// =============================================
+const opacitySlider = document.getElementById('set_card_opacity');
+const opacityValLabel = document.getElementById('opacityVal');
+if (opacitySlider && opacityValLabel) {
+  opacitySlider.addEventListener('input', () => {
+    opacityValLabel.innerText = opacitySlider.value;
+  });
+}
+
+async function loadCardSettingsAdmin() {
+  const form = document.getElementById('cardSettingsForm');
+  if (!form) return;
+  const { data } = await supabaseClient.from('site_settings').select('*').eq('id', 1).single();
+  if (!data) return;
+
+  document.getElementById('set_sermon_bg').value = data.sermon_bg || '';
+  document.getElementById('set_song_bg').value = data.song_bg || '';
+  document.getElementById('set_video_bg').value = data.video_bg || '';
+  document.getElementById('set_commentary_bg').value = data.commentary_bg || '';
+  if (opacitySlider) {
+    opacitySlider.value = data.card_opacity ?? 0.72;
+    opacityValLabel.innerText = opacitySlider.value;
+  }
+}
+
+const cardSettingsForm = document.getElementById('cardSettingsForm');
+if (cardSettingsForm) {
+  cardSettingsForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await supabaseClient.from('site_settings').update({
+      sermon_bg: document.getElementById('set_sermon_bg').value.trim(),
+      song_bg: document.getElementById('set_song_bg').value.trim(),
+      video_bg: document.getElementById('set_video_bg').value.trim(),
+      commentary_bg: document.getElementById('set_commentary_bg').value.trim(),
+      card_opacity: parseFloat(document.getElementById('set_card_opacity').value)
+    }).eq('id', 1);
+
+    if (error) return alert('Settings Error: ' + error.message);
+    alert('✅ కార్డ్ బ్యాక్‌గ్రౌండ్ & ఒపాసిటీ సెట్టింగ్స్ సేవ్ అయ్యాయి!');
+  });
+  loadCardSettingsAdmin();
+}
