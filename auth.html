@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign Up / Login</title>
+  <title>Sign Up / Login - Truth Never Hides</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -13,9 +13,10 @@
     <nav>
       <a href="index.html">హోమ్</a>
       <a href="prayer.html">ప్రార్థన విజ్ఞప్తి</a>
-      <a href="auth.html">లాగిన్ / సైన్ అప్</a>
+      <a href="auth.html" class="active">లాగిన్ / సైన్ అప్</a>
     </nav>
   </header>
+
   <main class="container">
     <div id="redirectNotice" class="card" style="display:none; margin-bottom: 16px; border-left: 4px solid #2563eb;">
       <p style="margin:0;">🔒 పూర్తి కంటెంట్ చూడటానికి దయచేసి <strong>లాగిన్</strong> లేదా <strong>సైన్ అప్</strong> అవ్వండి.</p>
@@ -25,6 +26,7 @@
       <h3>స్వాగతం, <span id="userNameDisplay"></span>!</h3>
       <button onclick="logoutUser()" class="btn-danger">లాగౌట్ (Logout)</button>
     </div>
+
     <div class="grid">
       <form id="signupForm">
         <h2>కొత్త అకౌంట్ (Sign Up)</h2>
@@ -38,6 +40,7 @@
         <input type="date" id="su_dob">
         <button type="submit" class="btn-primary">సైన్ అప్ చేయండి</button>
       </form>
+
       <form id="loginForm">
         <h2>లాగిన్ (Login)</h2>
         <input type="email" id="li_email" placeholder="ఈమెయిల్" required>
@@ -46,8 +49,25 @@
       </form>
     </div>
   </main>
+
   <script src="config.js"></script>
   <script>
+    // Modern Toast Notification (replaces ugly browser alerts)
+    function showToast(message, type = 'success') {
+      let container = document.querySelector('.toast-container');
+      if (!container) {
+        container = document.createElement('div');
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+      }
+      const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 2700);
+    }
+
     const params = new URLSearchParams(window.location.search);
     const nextPage = params.get('next');
 
@@ -59,12 +79,17 @@
       window.location.href = nextPage || 'index.html';
     }
 
+    // Sign Up
     document.getElementById('signupForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('su_email').value.trim();
       const password = document.getElementById('su_password').value;
       const { data, error } = await supabaseClient.auth.signUp({ email, password });
-      if (error) return alert('Sign Up Error: ' + error.message);
+
+      if (error) {
+        return showToast('సైన్ అప్ కాలేదు: ' + error.message, 'error');
+      }
+
       if (data.user) {
         await supabaseClient.from('profiles').insert([{
           id: data.user.id,
@@ -75,26 +100,33 @@
           church_name: document.getElementById('su_church').value.trim(),
           dob: document.getElementById('su_dob').value || null
         }]);
-        alert('అకౌంట్ క్రియేట్ అయింది!');
+
+        showToast('అకౌంట్ విజయవంతంగా క్రియేట్ అయింది!', 'success');
         if (data.session) {
-          redirectAfterAuth();
+          setTimeout(redirectAfterAuth, 1200);
         } else {
           checkUser();
         }
       }
     });
 
+    // Login
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const { error } = await supabaseClient.auth.signInWithPassword({
         email: document.getElementById('li_email').value.trim(),
         password: document.getElementById('li_password').value
       });
-      if (error) return alert('Login Error: ' + error.message);
-      alert('సక్సెస్‌ఫుల్‌గా లాగిన్ అయ్యారు!');
-      redirectAfterAuth();
+
+      if (error) {
+        return showToast('లాగిన్ కాలేదు: ' + error.message, 'error');
+      }
+
+      showToast('సక్సెస్‌ఫుల్‌గా లాగిన్ అయ్యారు!', 'success');
+      setTimeout(redirectAfterAuth, 1200);
     });
 
+    // Check Current User
     async function checkUser() {
       const { data: { user } } = await supabaseClient.auth.getUser();
       document.getElementById('userStatus').style.display = user ? 'block' : 'none';
@@ -103,7 +135,14 @@
         if (nextPage) redirectAfterAuth();
       }
     }
-    window.logoutUser = async () => { await supabaseClient.auth.signOut(); checkUser(); };
+
+    // Logout
+    window.logoutUser = async () => {
+      await supabaseClient.auth.signOut();
+      showToast('విజయవంతంగా లాగౌట్ అయ్యారు.', 'info');
+      checkUser();
+    };
+
     checkUser();
   </script>
 </body>
