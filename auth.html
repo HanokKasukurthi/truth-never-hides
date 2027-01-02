@@ -18,11 +18,11 @@
   </header>
 
   <main class="container">
-    <div id="redirectNotice" class="card" style="display:none; margin-bottom: 16px; border-left: 4px solid #2563eb;">
+    <div id="redirectNotice" class="card" style="display:none; max-width:460px; margin:20px auto 0; border-left: 4px solid #2563eb;">
       <p style="margin:0;">🔒 పూర్తి కంటెంట్ చూడటానికి దయచేసి <strong>లాగిన్</strong> లేదా <strong>సైన్ అప్</strong> అవ్వండి.</p>
     </div>
 
-    <!-- Already Logged In Card (Centered & Clean) -->
+    <!-- Already Logged In Card -->
     <div id="userStatus" class="card" style="display:none; max-width:460px; margin:40px auto; text-align:center; padding:32px 24px; border-top:4px solid #16a34a;">
       <div style="font-size:44px; margin-bottom:8px;">✅</div>
       <h2 style="margin:0 0 8px;">స్వాగతం!</h2>
@@ -33,27 +33,45 @@
       </div>
     </div>
 
-    <!-- Sign Up & Login Forms (Only visible when logged out) -->
-    <div id="authForms" class="grid">
-      <form id="signupForm">
-        <h2>కొత్త అకౌంట్ (Sign Up)</h2>
+    <!-- Centered Auth Container (Shows Login first, switches to Sign Up) -->
+    <div id="authForms" style="max-width:460px; margin:28px auto;">
+      
+      <!-- 1. Login Form (Default Visible) -->
+      <form id="loginForm" style="display:block;">
+        <h2 style="text-align:center; margin-top:0;">లాగిన్ (Login)</h2>
+        <input type="email" id="li_email" placeholder="ఈమెయిల్" required>
+        <input type="password" id="li_password" placeholder="పాస్‌వర్డ్" required>
+        <button type="submit" class="btn-primary" style="width:100%;">లాగిన్ అవ్వండి</button>
+        
+        <p style="text-align:center; margin:16px 0 0; font-size:14px; color:#475569;">
+          కొత్త అకౌంట్ కావాలా?
+          <button type="button" onclick="showSignupForm()" style="background:none; border:none; color:#2563eb; font-weight:700; cursor:pointer; padding:0; text-decoration:underline; width:auto;">
+            సైన్ అప్ చేయండి
+          </button>
+        </p>
+      </form>
+
+      <!-- 2. Sign Up Form (Hidden Initially) -->
+      <form id="signupForm" style="display:none;">
+        <h2 style="text-align:center; margin-top:0;">కొత్త అకౌంట్ (Sign Up)</h2>
         <input type="text" id="su_name" placeholder="పూర్తి పేరు" required>
         <input type="email" id="su_email" placeholder="ఈమెయిల్" required>
         <input type="password" id="su_password" placeholder="పాస్‌వర్డ్ (కనీసం 6 అక్షరాలు)" required>
         <input type="tel" id="su_phone" placeholder="ఫోన్ నంబర్ (WhatsApp)" required>
         <input type="text" id="su_city" placeholder="ఊరు / నగరం" required>
         <input type="text" id="su_church" placeholder="మీ చర్చి పేరు (Optional)">
-        <label>పుట్టినరోజు:</label>
+        <label style="display:block; margin-top:8px; font-size:14px; color:#475569;">పుట్టినరోజు:</label>
         <input type="date" id="su_dob">
-        <button type="submit" class="btn-primary">సైన్ అప్ చేయండి</button>
+        <button type="submit" class="btn-primary" style="width:100%;">సైన్ అప్ చేయండి</button>
+
+        <p style="text-align:center; margin:16px 0 0; font-size:14px; color:#475569;">
+          ఇప్పటికే అకౌంట్ ఉందా?
+          <button type="button" onclick="showLoginForm()" style="background:none; border:none; color:#2563eb; font-weight:700; cursor:pointer; padding:0; text-decoration:underline; width:auto;">
+            లాగిన్ అవ్వండి
+          </button>
+        </p>
       </form>
 
-      <form id="loginForm">
-        <h2>లాగిన్ (Login)</h2>
-        <input type="email" id="li_email" placeholder="ఈమెయిల్" required>
-        <input type="password" id="li_password" placeholder="పాస్‌వర్డ్" required>
-        <button type="submit" class="btn-primary">లాగిన్ అవ్వండి</button>
-      </form>
     </div>
   </main>
 
@@ -72,8 +90,19 @@
       toast.className = `toast ${type}`;
       toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
       container.appendChild(toast);
-      setTimeout(() => toast.remove(), 2700);
+      setTimeout(() => toast.remove(), 3000);
     }
+
+    // Switch between Login and Sign Up forms
+    window.showSignupForm = () => {
+      document.getElementById('loginForm').style.display = 'none';
+      document.getElementById('signupForm').style.display = 'block';
+    };
+
+    window.showLoginForm = () => {
+      document.getElementById('signupForm').style.display = 'none';
+      document.getElementById('loginForm').style.display = 'block';
+    };
 
     const params = new URLSearchParams(window.location.search);
     const nextPage = params.get('next');
@@ -108,7 +137,7 @@
         if (data.session) {
           setTimeout(redirectAfterAuth, 1200);
         } else {
-          checkUser();
+          showLoginForm();
         }
       }
     });
@@ -116,13 +145,13 @@
     // Login
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const { error } = await supabaseClient.auth.signInWithPassword({
-        email: document.getElementById('li_email').value.trim(),
-        password: document.getElementById('li_password').value
-      });
+      const email = document.getElementById('li_email').value.trim();
+      const password = document.getElementById('li_password').value;
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
 
       if (error) {
-        return showToast('లాగిన్ కాలేదు: ' + error.message, 'error');
+        showToast('లాగిన్ వివరాలు సరిపోలలేదు. కొత్త అకౌంట్ అయితే కింద "సైన్ అప్ చేయండి" నొక్కండి.', 'error');
+        return;
       }
 
       showToast('సక్సెస్‌ఫుల్‌గా లాగిన్ అయ్యారు!', 'success');
@@ -138,20 +167,18 @@
       const redirectNotice = document.getElementById('redirectNotice');
 
       if (user) {
-        // Hide forms, notice, and navbar login button
         if (authForms) authForms.style.display = 'none';
         if (navAuthLink) navAuthLink.style.display = 'none';
         if (redirectNotice) redirectNotice.style.display = 'none';
-        // Show clean logged-in card
         if (userStatus) userStatus.style.display = 'block';
         document.getElementById('userNameDisplay').innerText = user.email;
         if (nextPage) redirectAfterAuth();
       } else {
-        // Show forms and navbar login button
-        if (authForms) authForms.style.display = '';
+        if (authForms) authForms.style.display = 'block';
         if (navAuthLink) navAuthLink.style.display = '';
         if (userStatus) userStatus.style.display = 'none';
         if (redirectNotice) redirectNotice.style.display = nextPage ? 'block' : 'none';
+        showLoginForm();
       }
     }
 
