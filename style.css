@@ -1501,3 +1501,8 @@ form button {
     font-size: 0.85rem;
   }
 }
+
+/* Hide duplicate old favorite heart button on songs cards */
+.card .fav-btn:not(.fav-circle-btn) {
+  display: none !important;
+}
