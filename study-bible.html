@@ -36,11 +36,13 @@
         <button type="button" id="fontIncBtn">A+</button>
       </div>
     </section>
-    <!-- TOP: Chapter Navigation Buttons -->
-      <div class="chapter-nav-bar" style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin:16px 0; flex-wrap:wrap;">
-        <button type="button" id="prevChapterTop" class="btn-primary">← మునుపటి అధ్యాయం</button>
-        <button type="button" id="nextChapterTop" class="btn-primary">తదుపరి అధ్యాయం →</button>
-      </div>
+
+    <!-- TOP: Chapter Navigation Buttons (exact same style as bottom) -->
+    <div class="chapter-nav" style="margin: 16px 0;">
+      <button type="button" id="prevChapterTop">← మునుపటి అధ్యాయం</button>
+      <button type="button" id="nextChapterTop">తదుపరి అధ్యాయం →</button>
+    </div>
+
     <h3 id="chapterTitle">స్టడీ బైబిల్</h3>
     <div id="bibleReader" class="bible-reader">
       <p>లోడ్ అవుతోంది...</p>
@@ -70,5 +72,26 @@
   <script src="app.js"></script>
   <script src="bible-books.js"></script>
   <script src="study-bible.js"></script>
+  <script>
+    // Link Top Prev/Next Chapter buttons to existing Bottom buttons
+    const prevTop = document.getElementById('prevChapterTop');
+    const nextTop = document.getElementById('nextChapterTop');
+    const prevBottom = document.getElementById('prevChapterBtn');
+    const nextBottom = document.getElementById('nextChapterBtn');
+
+    if (prevTop && prevBottom) {
+      prevTop.addEventListener('click', () => {
+        prevBottom.click();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    if (nextTop && nextBottom) {
+      nextTop.addEventListener('click', () => {
+        nextBottom.click();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+  </script>
 </body>
 </html>
