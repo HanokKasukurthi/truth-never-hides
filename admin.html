@@ -47,6 +47,17 @@
         <input type="url" id="youtube_url" placeholder="https://www.youtube.com/watch?v=...">
         <label>PDF లేదా MP3 Audio ఫైల్ అప్‌లోడ్ (Optional):</label>
         <input type="file" id="fileInput" accept=".pdf,.mp3,.jpg,.png,.docx">
+
+        <!-- Per-Card Background Image & Opacity -->
+        <label style="margin-top:8px;">🖼️ కార్డ్ బ్యాక్‌గ్రౌండ్ ఇమేజ్ అప్‌లోడ్ (Optional):</label>
+        <input type="file" id="bgImageInput" accept="image/*">
+
+        <label style="display:flex; justify-content:space-between; margin-top:8px;">
+          <span>🌫️ కార్డ్ ఒపాసిటీ (అక్షరాలు క్లియర్‌గా కనిపించడానికి):</span>
+          <strong id="bgOpacityVal">0.65</strong>
+        </label>
+        <input type="range" id="bgOpacity" min="0.2" max="0.95" step="0.02" value="0.65" style="width:100%; margin:4px 0 14px;">
+
         <button type="submit" class="btn-primary">సేవ్ చేయండి</button>
       </form>
 
@@ -70,36 +81,6 @@
         <p id="commStatus" style="margin-top: 8px; font-weight: bold;"></p>
       </form>
 
-      <hr style="margin: 36px 0; border: none; border-top: 1px solid #cbd5e1;">
-
-      <!-- 4. కార్డ్ బ్యాక్‌గ్రౌండ్ & ఒపాసిటీ సెట్టింగ్స్ -->
-      <form id="cardSettingsForm" style="max-width: 700px;">
-        <h2>🎨 కార్డ్ బ్యాక్‌గ్రౌండ్ & ఒపాసిటీ సెట్టింగ్స్</h2>
-        <p style="font-size:0.9rem; color:#64748b; margin-top:-10px;">
-          ఇక్కడ మార్చితే Home, Sermons, Songs, Videos, Study Bible పేజీలన్నింటిలో వెంటనే అప్‌డేట్ అవుతుంది.
-        </p>
-
-        <label>📖 Sermon Card Background Image URL:</label>
-        <input type="text" id="set_sermon_bg" placeholder="https://...">
-
-        <label>🎵 Song Card Background Image URL:</label>
-        <input type="text" id="set_song_bg" placeholder="https://...">
-
-        <label>🎬 Video Card Background Image URL:</label>
-        <input type="text" id="set_video_bg" placeholder="https://...">
-
-        <label>📚 Study Bible Card Background Image URL:</label>
-        <input type="text" id="set_commentary_bg" placeholder="https://...">
-
-        <label style="display:flex; justify-content:space-between; margin-top:8px;">
-          <span>🌫️ Overlay Opacity (అక్షరాలు క్లియర్‌గా కనిపించడానికి):</span>
-          <strong id="opacityVal">0.72</strong>
-        </label>
-        <input type="range" id="set_card_opacity" min="0.2" max="0.95" step="0.02" value="0.72" style="width:100%; margin:8px 0 18px;">
-
-        <button type="submit" class="btn-primary" style="width:100%;">💾 సెట్టింగ్స్ సేవ్ చేయండి</button>
-      </form>
-
       <h2 style="margin-top: 36px;">ఉన్న కంటెంట్ (Edit / Delete)</h2>
       <div id="adminList" class="grid"></div>
 
@@ -115,6 +96,15 @@
   <script src="bible-books.js"></script>
   <script src="admin.js"></script>
   <script>
+    // Opacity slider value live preview
+    const bgOpacityInput = document.getElementById('bgOpacity');
+    const bgOpacityVal = document.getElementById('bgOpacityVal');
+    if (bgOpacityInput && bgOpacityVal) {
+      bgOpacityInput.addEventListener('input', () => {
+        bgOpacityVal.innerText = bgOpacityInput.value;
+      });
+    }
+
     const commBookSelect = document.getElementById('commBook');
     if (commBookSelect && typeof ALL_BIBLE_BOOKS !== 'undefined') {
       commBookSelect.innerHTML = ALL_BIBLE_BOOKS
