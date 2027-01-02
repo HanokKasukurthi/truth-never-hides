@@ -202,7 +202,6 @@ function createCardHTML(item) {
           <span class="badge" ${badgeStyle}>${itemType.toUpperCase()}</span>
           ${item.category ? `<span class="badge secondary" ${badgeStyle}>${item.category}</span>` : ''}
         </div>
-        
         ${itemType !== 'song' ? `
         <button type="button" onclick="event.stopPropagation(); toggleFavorite('${itemId}', this)"
                 title="${isFav ? 'ఇష్టమైన వాటి నుండి తీసివేయండి' : 'ఇష్టమైన వాటిలో చేర్చండి'}"
