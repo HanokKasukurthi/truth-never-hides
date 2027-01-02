@@ -721,3 +721,131 @@ renderFilteredList = function () {
 };
 setTimeout(addFavoriteButtonsToCards, 600);
 
+// =============================================
+// 10. Unified Filter Panel (Search + Category + Telugu Letters + Favorites + Sort)
+// =============================================
+const TELUGU_LETTERS = ['అన్నీ', 'అ', 'ఆ', 'ఇ', 'ఈ', 'ఉ', 'ఎ', 'ఏ', 'ఒ', 'ఓ', 'క', 'గ', 'చ', 'జ', 'త', 'ద', 'ధ', 'న', 'ప', 'బ', 'భ', 'మ', 'య', 'ర', 'ల', 'వ', 'శ', 'స', 'హ'];
+
+let filterState = {
+  search: '',
+  category: 'all',
+  letter: 'అన్నీ',
+  onlyFavs: false,
+  sort: 'newest'
+};
+
+function initUnifiedFilterBar(items, onRender) {
+  const container = document.getElementById('unifiedFilterBar');
+  if (!container) return;
+
+  const isSongs = window.location.pathname.includes('songs');
+  const isVideos = window.location.pathname.includes('videos');
+  const placeholder = isSongs
+    ? '🔍 పాట పేరు లేదా లిరిక్స్ వెతకండి...'
+    : isVideos
+      ? '🔍 వీడియో పేరు లేదా వివరణ వెతకండి...'
+      : '🔍 ప్రసంగం పేరు లేదా వాక్యం వెతకండి...';
+
+  const categories = [...new Set(items.map(i => i.category).filter(Boolean))];
+
+  container.innerHTML = `
+    <div class="uf-card">
+      <div class="uf-top-row">
+        <input type="text" id="ufSearch" placeholder="${placeholder}" class="uf-input">
+        <select id="ufCategory" class="uf-select">
+          <option value="all">అన్ని విభాగాలు (All Sections)</option>
+          ${categories.map(c => `<option value="${c}">${c}</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="uf-letters" id="ufLetters">
+        ${TELUGU_LETTERS.map(l => `
+          <button type="button" class="uf-letter-btn ${l === filterState.letter ? 'active' : ''}" data-letter="${l}">${l}</button>
+        `).join('')}
+      </div>
+
+      <div class="uf-bottom-row">
+        <span id="ufCount" class="uf-count">${items.length} ఫలితాలు కనిపించాయి</span>
+        <div class="uf-controls">
+          <button type="button" id="ufFavBtn" class="uf-fav-btn">🤍 ఫేవరెట్స్</button>
+          <select id="ufSort" class="uf-sort">
+            <option value="newest">కొత్తవి ముందు</option>
+            <option value="oldest">పాతవి ముందు</option>
+            <option value="az">అక్షర క్రమం (A–Z)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const applyAndRender = () => {
+    const favs = typeof getFavorites === 'function' ? getFavorites() : [];
+    let filtered = [...items];
+
+    if (filterState.search) {
+      const q = filterState.search.toLowerCase();
+      filtered = filtered.filter(i =>
+        (i.title || '').toLowerCase().includes(q) ||
+        (i.body_text || i.lyrics || i.content || '').toLowerCase().includes(q) ||
+        (i.scripture_ref || i.scripture || '').toLowerCase().includes(q)
+      );
+    }
+
+    if (filterState.category !== 'all') {
+      filtered = filtered.filter(i => i.category === filterState.category);
+    }
+
+    if (filterState.letter !== 'అన్నీ') {
+      filtered = filtered.filter(i => (i.title || '').trim().startsWith(filterState.letter));
+    }
+
+    if (filterState.onlyFavs) {
+      filtered = filtered.filter(i => favs.includes(String(i.id)));
+    }
+
+    if (filterState.sort === 'oldest') {
+      filtered.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    } else if (filterState.sort === 'az') {
+      filtered.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'te'));
+    } else {
+      filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }
+
+    document.getElementById('ufCount').innerText = `${filtered.length} ఫలితాలు కనిపించాయి`;
+    onRender(filtered);
+  };
+
+  document.getElementById('ufSearch').addEventListener('input', (e) => {
+    filterState.search = e.target.value.trim();
+    applyAndRender();
+  });
+
+  document.getElementById('ufCategory').addEventListener('change', (e) => {
+    filterState.category = e.target.value;
+    applyAndRender();
+  });
+
+  document.querySelectorAll('.uf-letter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.uf-letter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filterState.letter = btn.dataset.letter;
+      applyAndRender();
+    });
+  });
+
+  document.getElementById('ufFavBtn').addEventListener('click', (e) => {
+    filterState.onlyFavs = !filterState.onlyFavs;
+    e.currentTarget.classList.toggle('active', filterState.onlyFavs);
+    e.currentTarget.innerText = filterState.onlyFavs ? '❤️ ఫేవరెట్స్' : '🤍 ఫేవరెట్స్';
+    applyAndRender();
+  });
+
+  document.getElementById('ufSort').addEventListener('change', (e) => {
+    filterState.sort = e.target.value;
+    applyAndRender();
+  });
+
+  applyAndRender();
+}
+

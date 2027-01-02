@@ -1327,3 +1327,121 @@ body.dark-mode .confirm-cancel-btn {
   background: #334155;
   color: #f8fafc;
 }
+
+/* =============================================
+   Unified Filter Bar (Songs / Sermons / Videos)
+   ============================================= */
+.uf-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid #f59e0b;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 22px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.uf-top-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.uf-input, .uf-select, .uf-sort {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.uf-input { flex: 2; min-width: 220px; }
+.uf-select { flex: 1; min-width: 180px; }
+
+.uf-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.uf-letter-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.uf-letter-btn.active {
+  background: #1e3a8a;
+  color: #ffffff;
+  border-color: #1e3a8a;
+}
+
+.uf-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.uf-count {
+  font-size: 0.9rem;
+  color: #475569;
+  font-weight: 500;
+}
+
+.uf-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.uf-fav-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  background: #e11d48;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.uf-fav-btn.active {
+  background: #be123c;
+  box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.35);
+}
+
+/* Dark Mode Support */
+body.dark-mode .uf-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+body.dark-mode .uf-input,
+body.dark-mode .uf-select,
+body.dark-mode .uf-sort {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: #475569;
+}
+body.dark-mode .uf-letter-btn {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+body.dark-mode .uf-letter-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+body.dark-mode .uf-count {
+  color: #cbd5e1;
+}
