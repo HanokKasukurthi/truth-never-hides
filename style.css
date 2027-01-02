@@ -1506,3 +1506,168 @@ form button {
 .card .fav-btn:not(.fav-circle-btn) {
   display: none !important;
 }
+
+/* =============================================
+   Modern Custom PDF Reader Modal (Truth Never Hides)
+   ============================================= */
+.tnh-pdf-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(6px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.tnh-pdf-shell {
+  width: 100%;
+  max-width: 1050px;
+  height: 92vh;
+  background: #0f172a;
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tnh-pdf-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: #1e293b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+}
+
+.tnh-pdf-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tnh-pdf-title {
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tnh-pdf-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tnh-btn {
+  background: #334155;
+  color: #f8fafc;
+  border: none;
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.tnh-btn:hover { background: #475569; }
+.tnh-download { background: #2563eb; }
+.tnh-download:hover { background: #1d4ed8; }
+.tnh-close { background: #dc2626; }
+.tnh-close:hover { background: #b91c1c; }
+
+.tnh-page-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.tnh-page-jump input {
+  width: 48px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #fff;
+  text-align: center;
+  font-size: 13px;
+}
+
+.tnh-zoom-label {
+  font-size: 12px;
+  min-width: 40px;
+  text-align: center;
+  color: #cbd5e1;
+}
+
+.tnh-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.15);
+  margin: 0 2px;
+}
+
+.tnh-pdf-body {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 16px;
+  background: #0f172a;
+}
+
+#tnhPdfCanvas {
+  max-width: 100%;
+  height: auto !important;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  background: #fff;
+}
+
+.tnh-pdf-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #cbd5e1;
+  margin-top: 80px;
+  gap: 10px;
+}
+
+.tnh-spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #f59e0b;
+  border-radius: 50%;
+  animation: tnhSpin 0.8s linear infinite;
+}
+
+@keyframes tnhSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 600px) {
+  .tnh-pdf-overlay { padding: 0; }
+  .tnh-pdf-shell { height: 100vh; border-radius: 0; }
+  .tnh-divider, .tnh-zoom-label { display: none; }
+}
