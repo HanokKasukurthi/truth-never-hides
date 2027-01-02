@@ -58,7 +58,8 @@ function getYouTubeId(url) {
 }
 
 function getWhatsAppShareLink(title, type) {
-  const siteUrl = "https://truthneverhides.netlify.app";
+  // const siteUrl = "https://truthneverhides.netlify.app";
+  const siteUrl = "https://hanokkasukurthi.github.io/truth-never-hides";
   const text = `✝️ *Truth Never Hides* లో ఈ ${type} చూడండి:\n*${title}*\n${siteUrl}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
@@ -303,6 +304,59 @@ loadContents();
 // =============================================
 // Auth Nav Logout Button
 // =============================================
+// Modern Toast helper (if not already present)
+function showToast(message, type = 'success') {
+  let container = document.querySelector('.toast-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.className = 'toast-container';
+    document.body.appendChild(container);
+  }
+  const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 2700);
+}
+
+// Modern Custom Logout Confirmation Modal
+function openLogoutModal() {
+  if (document.getElementById('logoutConfirmModal')) {
+    document.getElementById('logoutConfirmModal').style.display = 'flex';
+    return;
+  }
+
+  const modalHTML = `
+    <div id="logoutConfirmModal" class="confirm-overlay" onclick="if(event.target===this) closeLogoutModal()">
+      <div class="confirm-box">
+        <div class="confirm-icon">🚪</div>
+        <h3>లాగౌట్ అవ్వాలా?</h3>
+        <p>మీరు మీ అకౌంట్ నుండి లాగౌట్ అవ్వాలనుకుంటున్నారా?</p>
+        <div class="confirm-actions">
+          <button type="button" class="confirm-cancel-btn" onclick="closeLogoutModal()">రద్దు చేయండి</button>
+          <button type="button" class="confirm-logout-btn" id="confirmLogoutYesBtn">లాగౌట్</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+  document.getElementById('confirmLogoutYesBtn').onclick = async () => {
+    closeLogoutModal();
+    await supabaseClient.auth.signOut();
+    showToast('విజయవంతంగా లాగౌట్ అయ్యారు!', 'info');
+    setTimeout(() => {
+      window.location.href = 'index.html';
+    }, 900);
+  };
+}
+
+function closeLogoutModal() {
+  const m = document.getElementById('logoutConfirmModal');
+  if (m) m.style.display = 'none';
+}
+
 async function setupAuthNav() {
   const { data: { user } } = await supabaseClient.auth.getUser();
   const nav = document.querySelector('header nav');
@@ -315,15 +369,13 @@ async function setupAuthNav() {
     const logoutBtn = document.createElement('button');
     logoutBtn.id = 'navAuthBtn';
     logoutBtn.innerText = 'లాగౌట్ (Logout)';
-    logoutBtn.style.cssText = 'background:#dc2626; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:14px; margin-left:8px;';
-    logoutBtn.onclick = async () => {
-      if (!confirm('మీరు లాగౌట్ అవ్వాలనుకుంటున్నారా?')) return;
-      await supabaseClient.auth.signOut();
-      window.location.href = 'index.html';
-    };
+    logoutBtn.style.cssText = 'background:#dc2626; color:#fff; border:none; padding:6px 12px; border-radius:999px; cursor:pointer; font-size:13px; margin-left:6px; font-weight:600;';
+    logoutBtn.onclick = openLogoutModal;
     nav.appendChild(logoutBtn);
   }
 }
+
+document.addEventListener('DOMContentLoaded', setupAuthNav);
 
 document.addEventListener('DOMContentLoaded', setupAuthNav);
 

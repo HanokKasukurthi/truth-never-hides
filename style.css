@@ -1166,3 +1166,164 @@ body.dark-mode .filter-status-row {
     grid-template-columns: 1fr;
   }
 }
+
+/* =============================================
+   Modern Toast Notification (No more ugly alerts!)
+   ============================================= */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 340px;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 500;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+  animation: toastSlideIn 0.35s ease, toastFadeOut 0.4s ease 2.2s forwards;
+}
+
+.toast.success {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+  border-left: 5px solid #a7f3d0;
+}
+
+.toast.error {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+  border-left: 5px solid #fecaca;
+}
+
+.toast.info {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  border-left: 5px solid #bfdbfe;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes toastFadeOut {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@media (max-width: 600px) {
+  .toast-container {
+    left: 16px;
+    right: 16px;
+    max-width: none;
+  }
+}
+
+/* =============================================
+   Modern Custom Logout Confirmation Modal
+   ============================================= */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.confirm-box {
+  background: #ffffff;
+  color: #0f172a;
+  width: 100%;
+  max-width: 360px;
+  border-radius: 16px;
+  padding: 26px 22px;
+  text-align: center;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+  border-top: 4px solid #dc2626;
+  animation: toastSlideIn 0.25s ease;
+}
+
+.confirm-icon {
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+
+.confirm-box h3 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.confirm-box p {
+  margin: 0 0 20px;
+  color: #475569;
+  font-size: 0.95rem;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.confirm-cancel-btn,
+.confirm-logout-btn {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.confirm-cancel-btn {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.confirm-logout-btn {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+  color: #ffffff;
+}
+
+.confirm-cancel-btn:hover,
+.confirm-logout-btn:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+/* Dark Mode Support */
+body.dark-mode .confirm-box {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+body.dark-mode .confirm-box p {
+  color: #cbd5e1;
+}
+
+body.dark-mode .confirm-cancel-btn {
+  background: #334155;
+  color: #f8fafc;
+}
