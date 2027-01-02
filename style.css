@@ -790,3 +790,268 @@ textarea:focus {
     padding: 22px 18px;
   }
 }
+
+/* =============================================
+   Complete Responsive Media Queries
+   (Mobile, Tablet, Laptop & Desktop)
+   ============================================= */
+
+/* Common Grid Safety (All Screens) */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 16px;
+  box-sizing: border-box;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+img, video, iframe, audio {
+  max-width: 100%;
+}
+
+/* 1. Laptop / Small Desktop (1024px and below) */
+@media (max-width: 1024px) {
+  .container {
+    padding: 18px 16px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  header {
+    padding: 12px 18px;
+  }
+}
+
+/* 2. Tablet View (768px and below) */
+@media (max-width: 768px) {
+  header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px 16px;
+  }
+  header nav {
+    width: 100%;
+    gap: 6px;
+  }
+  header nav a {
+    font-size: 0.85rem;
+    padding: 6px 11px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .prayer-hero h2 {
+    font-size: 1.6rem;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+}
+
+/* 3. Mobile View (600px and below) */
+@media (max-width: 600px) {
+  body {
+    font-size: 15px;
+  }
+  .container {
+    padding: 14px 12px;
+  }
+  .grid {
+    grid-template-columns: 1fr; /* Single column cards on mobile */
+    gap: 14px;
+  }
+  .form-row-2 {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  form {
+    padding: 20px 16px;
+  }
+  .card {
+    padding: 14px;
+  }
+  header h1 {
+    font-size: 1.15rem;
+  }
+  header nav a {
+    font-size: 0.8rem;
+    padding: 6px 10px;
+  }
+  .prayer-hero {
+    padding: 36px 16px 52px;
+  }
+  .prayer-hero h2 {
+    font-size: 1.4rem;
+  }
+  .prayer-hero p {
+    font-size: 0.92rem;
+  }
+  #mediaModal > div {
+    max-height: 92vh;
+    border-radius: 10px;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+}
+
+/* 4. Extra Small Phones (400px and below) */
+@media (max-width: 400px) {
+  header nav a {
+    font-size: 0.75rem;
+    padding: 5px 8px;
+  }
+  .btn-primary {
+    font-size: 0.92rem;
+    padding: 11px 14px;
+  }
+}
+
+/* =============================================
+   Complete Dark Mode Overrides
+   ============================================= */
+body.dark-mode {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+/* Headings & general text */
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode .section-heading,
+body.dark-mode strong {
+  color: #f8fafc;
+}
+
+body.dark-mode p,
+body.dark-mode li,
+body.dark-mode label,
+body.dark-mode small {
+  color: #cbd5e1;
+}
+
+/* Cards */
+body.dark-mode .card {
+  background-color: #1e293b;
+  color: #f1f5f9;
+  border-color: #334155;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+body.dark-mode .card h3,
+body.dark-mode .card h4 {
+  color: #ffffff;
+}
+
+/* Forms & Inputs */
+body.dark-mode form {
+  background-color: #1e293b;
+  border-color: #334155;
+  border-top-color: #f59e0b;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+body.dark-mode form h2 {
+  color: #f8fafc;
+}
+
+body.dark-mode input[type="text"],
+body.dark-mode input[type="email"],
+body.dark-mode input[type="tel"],
+body.dark-mode input[type="password"],
+body.dark-mode input[type="date"],
+body.dark-mode select,
+body.dark-mode textarea {
+  background-color: #0f172a;
+  color: #f8fafc;
+  border-color: #475569;
+}
+
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder {
+  color: #94a3b8;
+}
+
+body.dark-mode input:focus,
+body.dark-mode select:focus,
+body.dark-mode textarea:focus {
+  background-color: #0f172a;
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
+}
+
+/* Private prayer toggle box */
+body.dark-mode .private-toggle {
+  background-color: #0f172a;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+
+/* Lyrics box */
+body.dark-mode .lyrics-box {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+
+/* In-Page Modal Popup */
+body.dark-mode #mediaModal > div {
+  background-color: #1e293b;
+  color: #f1f5f9;
+}
+
+body.dark-mode #mediaModal > div > div:first-child {
+  background-color: #0f172a;
+  border-bottom-color: #334155;
+}
+
+body.dark-mode #modalTitle {
+  color: #ffffff;
+}
+
+/* Links inside content */
+body.dark-mode a:not(.btn-primary):not(.btn-danger):not(.whatsapp-btn) {
+  color: #93c5fd;
+}
+
+body.dark-mode header nav a.active {
+  color: #0f172a;
+}
+
+/* =============================================
+   Dark Mode Fix for Badges & Hero Yellow Button
+   ============================================= */
+body.dark-mode .badge {
+  background-color: #334155 !important;
+  color: #f8fafc !important;
+  border: 1px solid #475569;
+}
+
+body.dark-mode .badge.secondary {
+  background-color: #1e3a8a !important;
+  color: #e0f2fe !important;
+  border: 1px solid #3b82f6;
+}
+
+/* Hero section lo yellow button text clear ga kanipinchela */
+body.dark-mode .hero .btn-primary,
+body.dark-mode .hero a:first-of-type {
+  color: #0f172a !important;
+  font-weight: 700;
+}
+
+/* "అన్నీ చూడండి ->" links bright ga kanipinchela */
+body.dark-mode section a {
+  color: #93c5fd !important;
+}
