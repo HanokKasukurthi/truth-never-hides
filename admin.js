@@ -1,21 +1,55 @@
 const form = document.getElementById('contentForm');
 
+// Opacity slider live preview
+const bgOpacityInput = document.getElementById('bgOpacity');
+const bgOpacityVal = document.getElementById('bgOpacityVal');
+if (bgOpacityInput && bgOpacityVal) {
+  bgOpacityInput.addEventListener('input', () => {
+    bgOpacityVal.innerText = bgOpacityInput.value;
+  });
+}
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const editId = document.getElementById('editId').value;
   let file_url = null;
+  let bg_image_url = null;
 
+  // 1) Main PDF / Audio File Upload
   const file = document.getElementById('fileInput').files[0];
   if (file) {
     const ext = file.name.split('.').pop().toLowerCase();
-const safeBase = file.name
-  .replace(/\.[^/.]+$/, '')
-  .replace(/[^a-zA-Z0-9_-]/g, '');
-const fileName = `${Date.now()}_${safeBase || 'file'}.${ext}`;
-    const { error: uploadError } = await supabaseClient.storage.from('sermon-files').upload(fileName, file);
+    const safeBase = file.name
+      .replace(/\.[^/.]+$/, '')
+      .replace(/[^a-zA-Z0-9_-]/g, '');
+    const fileName = `${Date.now()}_${safeBase || 'file'}.${ext}`;
+    const { error: uploadError } = await supabaseClient.storage
+      .from('sermon-files')
+      .upload(fileName, file);
     if (uploadError) return alert('File Upload Error: ' + uploadError.message);
-    const { data: urlData } = supabaseClient.storage.from('sermon-files').getPublicUrl(fileName);
+    const { data: urlData } = supabaseClient.storage
+      .from('sermon-files')
+      .getPublicUrl(fileName);
     file_url = urlData.publicUrl;
+  }
+
+  // 2) Card Background Image Upload (Optional)
+  const bgFileInput = document.getElementById('bgImageInput');
+  const bgFile = bgFileInput ? bgFileInput.files[0] : null;
+  if (bgFile) {
+    const ext = bgFile.name.split('.').pop().toLowerCase();
+    const safeBase = bgFile.name
+      .replace(/\.[^/.]+$/, '')
+      .replace(/[^a-zA-Z0-9_-]/g, '');
+    const bgFileName = `bg_${Date.now()}_${safeBase || 'image'}.${ext}`;
+    const { error: bgUploadError } = await supabaseClient.storage
+      .from('sermon-files')
+      .upload(bgFileName, bgFile);
+    if (bgUploadError) return alert('Background Image Upload Error: ' + bgUploadError.message);
+    const { data: bgUrlData } = supabaseClient.storage
+      .from('sermon-files')
+      .getPublicUrl(bgFileName);
+    bg_image_url = bgUrlData.publicUrl;
   }
 
   const payload = {
@@ -26,18 +60,26 @@ const fileName = `${Date.now()}_${safeBase || 'file'}.${ext}`;
     scripture_ref: document.getElementById('scripture_ref').value,
     body_text: document.getElementById('body_text').value,
     youtube_url: document.getElementById('youtube_url').value || null,
+    bg_opacity: bgOpacityInput ? parseFloat(bgOpacityInput.value) : 0.65,
   };
   if (file_url) payload.file_url = file_url;
+  if (bg_image_url) payload.bg_image_url = bg_image_url;
 
   if (editId) {
-    await supabaseClient.from('contents').update(payload).eq('id', editId);
+    const { error } = await supabaseClient.from('contents').update(payload).eq('id', editId);
+    if (error) return alert('Update Error: ' + error.message);
     alert('అప్‌డేట్ అయింది!');
   } else {
-    await supabaseClient.from('contents').insert([payload]);
+    const { error } = await supabaseClient.from('contents').insert([payload]);
+    if (error) return alert('Insert Error: ' + error.message);
     alert('కొత్త కంటెంట్ యాడ్ అయింది!');
   }
 
   form.reset();
+  if (bgOpacityInput && bgOpacityVal) {
+    bgOpacityInput.value = 0.65;
+    bgOpacityVal.innerText = '0.65';
+  }
   document.getElementById('editId').value = '';
   document.getElementById('formTitle').innerText = 'కొత్త కంటెంట్ యాడ్ చేయండి';
   loadAdminList();
@@ -45,15 +87,21 @@ const fileName = `${Date.now()}_${safeBase || 'file'}.${ext}`;
 
 async function loadAdminList() {
   const { data } = await supabaseClient.from('contents').select('*').order('created_at', { ascending: false });
-  document.getElementById('adminList').innerHTML = (data || []).map(item => `
-    <div class="card">
-      <span class="badge">${item.content_type.toUpperCase()}</span>
-      <h3>${item.title}</h3>
-      <p>${item.category} | ${item.topic}</p>
-      <button onclick='editItem(${JSON.stringify(item)})' class="btn-primary">Edit</button>
-      <button onclick="deleteItem(${item.id})" class="btn-danger">Delete</button>
-    </div>
-  `).join('');
+  document.getElementById('adminList').innerHTML = (data || []).map(item => {
+    const op = item.bg_opacity ?? 0.65;
+    const bgStyle = item.bg_image_url
+      ? `style="background-image: linear-gradient(rgba(15,23,42,${op}), rgba(15,23,42,${op})), url('${item.bg_image_url}'); background-size:cover; background-position:center; background-repeat:no-repeat; color:#fff;"`
+      : '';
+    return `
+      <div class="card" ${bgStyle}>
+        <span class="badge">${item.content_type.toUpperCase()}</span>
+        <h3>${item.title}</h3>
+        <p>${item.category} | ${item.topic}</p>
+        <button onclick='editItem(${JSON.stringify(item).replace(/'/g, "&apos;")})' class="btn-primary">Edit</button>
+        <button onclick="deleteItem(${item.id})" class="btn-danger">Delete</button>
+      </div>
+    `;
+  }).join('');
 }
 
 window.editItem = (item) => {
@@ -65,6 +113,11 @@ window.editItem = (item) => {
   document.getElementById('scripture_ref').value = item.scripture_ref || '';
   document.getElementById('body_text').value = item.body_text || '';
   document.getElementById('youtube_url').value = item.youtube_url || '';
+  if (bgOpacityInput && bgOpacityVal) {
+    const op = item.bg_opacity ?? 0.65;
+    bgOpacityInput.value = op;
+    bgOpacityVal.innerText = op;
+  }
   document.getElementById('formTitle').innerText = 'కంటెంట్ ఎడిట్ చేయండి';
   window.scrollTo(0, 0);
 };
@@ -208,48 +261,3 @@ window.adminLogout = async () => {
 };
 
 checkAdminSession();
-
-// =============================================
-// Card Background & Opacity Settings (Admin)
-// =============================================
-const opacitySlider = document.getElementById('set_card_opacity');
-const opacityValLabel = document.getElementById('opacityVal');
-if (opacitySlider && opacityValLabel) {
-  opacitySlider.addEventListener('input', () => {
-    opacityValLabel.innerText = opacitySlider.value;
-  });
-}
-
-async function loadCardSettingsAdmin() {
-  const form = document.getElementById('cardSettingsForm');
-  if (!form) return;
-  const { data } = await supabaseClient.from('site_settings').select('*').eq('id', 1).single();
-  if (!data) return;
-
-  document.getElementById('set_sermon_bg').value = data.sermon_bg || '';
-  document.getElementById('set_song_bg').value = data.song_bg || '';
-  document.getElementById('set_video_bg').value = data.video_bg || '';
-  document.getElementById('set_commentary_bg').value = data.commentary_bg || '';
-  if (opacitySlider) {
-    opacitySlider.value = data.card_opacity ?? 0.72;
-    opacityValLabel.innerText = opacitySlider.value;
-  }
-}
-
-const cardSettingsForm = document.getElementById('cardSettingsForm');
-if (cardSettingsForm) {
-  cardSettingsForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const { error } = await supabaseClient.from('site_settings').update({
-      sermon_bg: document.getElementById('set_sermon_bg').value.trim(),
-      song_bg: document.getElementById('set_song_bg').value.trim(),
-      video_bg: document.getElementById('set_video_bg').value.trim(),
-      commentary_bg: document.getElementById('set_commentary_bg').value.trim(),
-      card_opacity: parseFloat(document.getElementById('set_card_opacity').value)
-    }).eq('id', 1);
-
-    if (error) return alert('Settings Error: ' + error.message);
-    alert('✅ కార్డ్ బ్యాక్‌గ్రౌండ్ & ఒపాసిటీ సెట్టింగ్స్ సేవ్ అయ్యాయి!');
-  });
-  loadCardSettingsAdmin();
-}
