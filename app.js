@@ -58,7 +58,6 @@ function getYouTubeId(url) {
 }
 
 function getWhatsAppShareLink(title, type) {
-  // const siteUrl = "https://truthneverhides.netlify.app";
   const siteUrl = "https://hanokkasukurthi.github.io/truth-never-hides";
   const text = `✝️ *Truth Never Hides* లో ఈ ${type} చూడండి:\n*${title}*\n${siteUrl}`;
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
@@ -107,6 +106,7 @@ window.toggleFavorite = (id, btn) => {
     if (typeof showToast === 'function') showToast('Favorites లో సేవ్ అయింది!', 'success');
   }
   localStorage.setItem('tnh_favorites', JSON.stringify(favs));
+  if (typeof showFavoritesOnly !== 'undefined' && showFavoritesOnly) renderFilteredList();
 };
 
 window.copyCardText = (encodedText) => {
@@ -169,7 +169,6 @@ function createCardHTML(item) {
   const textStyle = hasBg ? 'style="color: #f8fafc;"' : '';
   const subTextStyle = hasBg ? 'style="color: #e2e8f0;"' : '';
 
-  
   // Toggle button label based on type (Hidden for sermons)
   let toggleBtnLabel = '📜 లిరిక్స్ చూడండి';
   if (itemType === 'video') toggleBtnLabel = '🎬 వీడియో చూడండి';
@@ -371,7 +370,6 @@ loadContents();
 // =============================================
 // Auth Nav Logout Button
 // =============================================
-// Modern Toast helper (if not already present)
 function showToast(message, type = 'success') {
   let container = document.querySelector('.toast-container');
   if (!container) {
@@ -387,7 +385,6 @@ function showToast(message, type = 'success') {
   setTimeout(() => toast.remove(), 2700);
 }
 
-// Modern Custom Logout Confirmation Modal
 function openLogoutModal() {
   if (document.getElementById('logoutConfirmModal')) {
     document.getElementById('logoutConfirmModal').style.display = 'flex';
@@ -444,10 +441,8 @@ async function setupAuthNav() {
 
 document.addEventListener('DOMContentLoaded', setupAuthNav);
 
-document.addEventListener('DOMContentLoaded', setupAuthNav);
-
 // =============================================
-// 6. Professional In-Page Modal Viewer (PDF / Video / Lyrics)
+// 6. Professional In-Page Modal Viewer (Modern PDF.js / Video / Lyrics)
 // =============================================
 function ensureMediaModal() {
   if (document.getElementById('mediaModal')) return;
@@ -480,6 +475,12 @@ function ensureMediaModal() {
 }
 
 window.openMediaModal = function (title, url, type, textContent) {
+  // Modern PDF.js Reader for PDF files
+  if (url && url.toLowerCase().includes('.pdf') && typeof window.openModernPdf === 'function') {
+    window.openModernPdf(url, title || 'Document');
+    return;
+  }
+
   ensureMediaModal();
   const modal = document.getElementById('mediaModal');
   const body = document.getElementById('modalBody');
@@ -575,35 +576,10 @@ function enhanceHeaderAndFooter() {
 document.addEventListener('DOMContentLoaded', enhanceHeaderAndFooter);
 
 // =============================================
-// 8. Latest Songs Features: Favorites, Auto-Play Next, Lyrics Zoom & Copy
+// 8. Latest Songs Features: Auto-Play Next, Lyrics Zoom & Copy
 // =============================================
-const FAV_KEY = 'tnh_favorite_songs';
 let showFavoritesOnly = false;
 let currentLyricsSize = 16;
-
-function getFavorites() {
-  try {
-    return JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
-  } catch {
-    return [];
-  }
-}
-
-window.toggleFavorite = function (id, btn) {
-  const sid = String(id);
-  let favs = getFavorites();
-  if (favs.includes(sid)) {
-    favs = favs.filter(x => x !== sid);
-    btn.innerText = '🤍';
-    btn.title = 'ఫేవరెట్స్‌లో చేర్చండి';
-  } else {
-    favs.push(sid);
-    btn.innerText = '❤️';
-    btn.title = 'ఫేవరెట్స్ నుండి తీసివేయండి';
-  }
-  localStorage.setItem(FAV_KEY, JSON.stringify(favs));
-  if (showFavoritesOnly) renderFilteredList();
-};
 
 // Auto-Play Next Song when one finishes
 document.addEventListener('ended', (e) => {
@@ -616,32 +592,9 @@ document.addEventListener('ended', (e) => {
   }
 }, true);
 
-// Enhance Songs cards with Favorite Heart button after every render
+// Duplicate old heart button disabled (handled cleanly inside createCardHTML)
 function addFavoriteButtonsToCards() {
-  const favs = getFavorites();
-  document.querySelectorAll('.card').forEach(card => {
-    const badge = card.querySelector('.badge');
-    if (!badge || badge.innerText.trim().toUpperCase() !== 'SONG') return;
-    if (card.querySelector('.fav-heart-btn')) return;
-
-    const lyricsBox = card.querySelector('.lyrics-box');
-    const idMatch = lyricsBox?.id?.replace('lyrics-', '') || card.querySelector('h3')?.innerText?.trim();
-    if (!idMatch) return;
-
-    const isFav = favs.includes(String(idMatch));
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'fav-heart-btn';
-    btn.innerText = isFav ? '❤️' : '🤍';
-    btn.title = isFav ? 'ఫేవరెట్స్ నుండి తీసివేయండి' : 'ఫేవరెట్స్‌లో చేర్చండి';
-    btn.style.cssText = 'position:absolute; top:12px; right:12px; background:transparent; border:none; font-size:20px; cursor:pointer; padding:2px;';
-    btn.onclick = (e) => {
-      e.stopPropagation();
-      toggleFavorite(idMatch, btn);
-    };
-    card.style.position = 'relative';
-    card.appendChild(btn);
-  });
+  return;
 }
 
 // Hook into Favorite Filter & Sort controls
@@ -654,9 +607,8 @@ if (favFilterBtn) {
 
     const listEl = document.getElementById('contentList');
     if (!listEl) return;
-    const favs = getFavorites();
     listEl.querySelectorAll('.card').forEach(card => {
-      const heart = card.querySelector('.fav-heart-btn');
+      const heart = card.querySelector('.fav-circle-btn');
       const isFav = heart && heart.innerText === '❤️';
       card.style.display = (!showFavoritesOnly || isFav) ? '' : 'none';
     });
@@ -672,7 +624,6 @@ if (songSortSelect) {
       allItems.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     }
     renderFilteredList();
-    setTimeout(addFavoriteButtonsToCards, 50);
   });
 }
 
@@ -710,14 +661,6 @@ window.openMediaModal = function (title, url, type, textContent) {
     setTimeout(() => { e.target.innerText = '📋 లిరిక్స్ కాపీ చేయండి'; }, 1800);
   };
 };
-
-// Run heart button injection whenever list renders
-const origRender = renderFilteredList;
-renderFilteredList = function () {
-  origRender();
-  setTimeout(addFavoriteButtonsToCards, 50);
-};
-setTimeout(addFavoriteButtonsToCards, 600);
 
 // =============================================
 // 10. Unified Filter Panel (Search + Category + Telugu Letters + Favorites + Sort)
@@ -846,4 +789,3 @@ function initUnifiedFilterBar(items, onRender) {
 
   applyAndRender();
 }
-
