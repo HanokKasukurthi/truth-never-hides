@@ -81,32 +81,66 @@ function playYouTube(container, videoId) {
 }
 
 // =============================================
-// 4. కార్డ్ HTML తయారు చేసే ఫంక్షన్ (Audio + Video + Thumbnail + Lyrics + Dynamic BG)
+// 4. కార్డ్ HTML తయారు చేసే ఫంక్షన్ (Songs + Sermons + Videos + Favorites + BG)
 // =============================================
+function getFavorites() {
+  try {
+    return JSON.parse(localStorage.getItem('tnh_favorites') || '[]');
+  } catch {
+    return [];
+  }
+}
+
+window.toggleFavorite = (id, btn) => {
+  const favs = getFavorites();
+  const strId = String(id);
+  const idx = favs.indexOf(strId);
+  if (idx > -1) {
+    favs.splice(idx, 1);
+    btn.innerText = '🤍';
+    btn.title = 'ఇష్టమైన వాటిలో చేర్చండి';
+    if (typeof showToast === 'function') showToast('Favorites నుండి తీసివేయబడింది', 'info');
+  } else {
+    favs.push(strId);
+    btn.innerText = '❤️';
+    btn.title = 'ఇష్టమైన వాటి నుండి తీసివేయండి';
+    if (typeof showToast === 'function') showToast('Favorites లో సేవ్ అయింది!', 'success');
+  }
+  localStorage.setItem('tnh_favorites', JSON.stringify(favs));
+};
+
+window.copyCardText = (encodedText) => {
+  const text = decodeURIComponent(encodedText || '');
+  navigator.clipboard.writeText(text).then(() => {
+    if (typeof showToast === 'function') showToast('కాపీ అయింది!', 'success');
+  }).catch(() => {
+    if (typeof showToast === 'function') showToast('కాపీ కాలేదు', 'error');
+  });
+};
+
+window.zoomCardText = (elId, step) => {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const current = parseFloat(window.getComputedStyle(el).fontSize) || 15;
+  const next = Math.min(28, Math.max(12, current + step));
+  el.style.fontSize = `${next}px`;
+};
+
 function createCardHTML(item) {
   let mediaHTML = '';
   const itemType = getItemType(item);
+  const itemId = String(item.id || '');
+  const isFav = getFavorites().includes(itemId);
 
   const ytUrl = item.youtube_url || item.video_url || item.youtube_link || item.link || '';
   const fileUrl = item.file_url || item.url || '';
   const activeUrl = ytUrl || fileUrl;
 
-  const skipKeys = [
-    'id', 'created_at', 'updated_at', 'title', 'category', 'content_type', 'type',
-    'file_url', 'url', 'youtube_url', 'video_url', 'youtube_link', 'link',
-    'scripture', 'scripture_ref', 'bg_image_url', 'bg_opacity', 'topic'
-  ];
-  let lyricsText = item.lyrics || item.content || item.description || item.body || item.body_text || item.text || item.lyrics_text || item.notes || item.summary || '';
-  if (!lyricsText && itemType === 'song') {
-    for (const [k, v] of Object.entries(item)) {
-      if (!skipKeys.includes(k) && typeof v === 'string' && v.trim().length > 20) {
-        lyricsText = v;
-        break;
-      }
-    }
-  }
-  const lyricsId = `lyrics-${item.id || Math.random().toString(36).slice(2)}`;
+  const textBody = item.lyrics || item.body_text || item.content || item.description || item.notes || '';
+  const boxId = `text-${itemId || Math.random().toString(36).slice(2)}`;
+  const encodedText = encodeURIComponent(textBody);
 
+  // Media Player (Songs: Audio | Videos: YouTube/Video | Sermons: PDF link if uploaded)
   if (itemType === 'song' && fileUrl) {
     mediaHTML = `<audio controls preload="none" src="${fileUrl}" onclick="event.stopPropagation();"></audio>`;
   } else if (itemType === 'video') {
@@ -121,47 +155,66 @@ function createCardHTML(item) {
     } else if (fileUrl) {
       mediaHTML = `<video controls preload="metadata" src="${fileUrl}" onclick="event.stopPropagation();"></video>`;
     }
+  } else if (itemType === 'sermon' && fileUrl) {
+    mediaHTML = `<a href="${fileUrl}" target="_blank" onclick="event.stopPropagation();" class="lyrics-btn" style="display:inline-flex; align-items:center; gap:6px; text-decoration:none; margin-top:8px;">📄 PDF / ఫైల్ ఓపెన్ చేయండి</a>`;
   }
 
   // Per-card dynamic background image & opacity (auto-fit)
-  const op = item.bg_opacity ?? 0.65;
+  const op = item.bg_opacity ?? 0.50;
   const hasBg = Boolean(item.bg_image_url);
   const bgStyle = hasBg
-    ? `background-image: linear-gradient(rgba(15, 23, 42, ${op}), rgba(15, 23, 42, ${op})), url('${item.bg_image_url}'); background-size: cover; background-position: center; background-repeat: no-repeat; overflow: hidden; color: #ffffff; border: 1px solid rgba(255,255,255,0.18);`
+    ? `background-image: linear-gradient(rgba(15, 23, 42, ${op}), rgba(15, 23, 42, ${op})), url('${item.bg_image_url}'); background-size: cover; background-position: center; background-repeat: no-repeat; overflow: hidden; color: #ffffff; border: 1px solid rgba(255,255,255,0.2);`
     : '';
   const badgeStyle = hasBg
-    ? 'style="background: rgba(255, 255, 255, 0.22); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35);"'
+    ? 'style="background: rgba(15, 23, 42, 0.72); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.4);"'
     : '';
   const textStyle = hasBg ? 'style="color: #f8fafc;"' : '';
   const subTextStyle = hasBg ? 'style="color: #e2e8f0;"' : '';
 
-  let contentHTML = '';
-  let lyricsBtnHTML = '';
+  // Toggle button label based on type
+  let toggleBtnLabel = '📜 లిరిక్స్ చూడండి';
+  if (itemType === 'sermon') toggleBtnLabel = '📖 వివరణ చదవండి';
+  if (itemType === 'video') toggleBtnLabel = '📝 నోట్స్ చూడండి';
 
-  if (itemType === 'song' && lyricsText) {
-    lyricsBtnHTML = `<button type="button" class="lyrics-btn" onclick="event.stopPropagation(); toggleLyrics('${lyricsId}', this)" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center; gap:6px;">📜 లిరిక్స్ చూడండి</button>`;
-    contentHTML = `<div id="${lyricsId}" class="lyrics-box" style="display: none; color: #0f172a;" onclick="event.stopPropagation();">${lyricsText}</div>`;
-  } else if (item.content && itemType !== 'song') {
-    contentHTML = `<p class="content-preview" ${subTextStyle}>${item.content}</p>`;
+  let toggleBtnHTML = '';
+  let contentBoxHTML = '';
+
+  if (textBody && textBody.trim().length > 0) {
+    toggleBtnHTML = `<button type="button" class="lyrics-btn" onclick="event.stopPropagation(); toggleLyrics('${boxId}-wrap', this)" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center; gap:6px;">${toggleBtnLabel}</button>`;
+    contentBoxHTML = `
+      <div id="${boxId}-wrap" class="lyrics-box" style="display: none; color: #0f172a; margin-top: 10px;" onclick="event.stopPropagation();">
+        <div style="display:flex; justify-content:flex-end; gap:6px; margin-bottom:8px;">
+          <button type="button" onclick="zoomCardText('${boxId}', 2)" style="padding:3px 8px; border-radius:6px; border:1px solid #cbd5e1; background:#f8fafc; cursor:pointer; font-weight:600;">A+</button>
+          <button type="button" onclick="zoomCardText('${boxId}', -2)" style="padding:3px 8px; border-radius:6px; border:1px solid #cbd5e1; background:#f8fafc; cursor:pointer; font-weight:600;">A-</button>
+          <button type="button" onclick="copyCardText('${encodedText}')" style="padding:3px 10px; border-radius:6px; border:none; background:#2563eb; color:#fff; cursor:pointer; font-size:12px;">📋 Copy</button>
+        </div>
+        <div id="${boxId}" style="white-space: pre-wrap; line-height: 1.7;">${textBody}</div>
+      </div>
+    `;
   }
 
   const shareUrl = getWhatsAppShareLink(item.title || '', itemType.toUpperCase());
-
   const safeTitle = (item.title || '').replace(/'/g, "\\'");
-  const encodedText = encodeURIComponent(lyricsText || item.body_text || item.content || '');
   const cardClick = `onclick="openMediaModal('${safeTitle}', '${activeUrl}', '${itemType}', '${encodedText}')"`;
 
   return `
     <div class="card" ${cardClick} style="cursor:${activeUrl ? 'pointer' : 'default'}; ${bgStyle}">
-      <div class="card-meta">
-        <span class="badge" ${badgeStyle}>${itemType.toUpperCase()}</span>
-        ${item.category ? `<span class="badge secondary" ${badgeStyle}>${item.category}</span>` : ''}
+      <div class="card-meta" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span class="badge" ${badgeStyle}>${itemType.toUpperCase()}</span>
+          ${item.category ? `<span class="badge secondary" ${badgeStyle}>${item.category}</span>` : ''}
+        </div>
+        <button type="button" onclick="event.stopPropagation(); toggleFavorite('${itemId}', this)"
+                title="${isFav ? 'ఇష్టమైన వాటి నుండి తీసివేయండి' : 'ఇష్టమైన వాటిలో చేర్చండి'}"
+                style="background:rgba(15,23,42,0.45); border:1px solid rgba(255,255,255,0.3); border-radius:50%; width:34px; height:34px; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          ${isFav ? '❤️' : '🤍'}
+        </button>
       </div>
       <h3 ${textStyle}>${item.title || ''}</h3>
       ${item.scripture || item.scripture_ref ? `<p ${subTextStyle}><strong>వాక్యం:</strong> ${item.scripture || item.scripture_ref}</p>` : ''}
       ${mediaHTML}
       <div class="card-actions" style="display:flex; align-items:center; gap:10px; margin-top:12px;">
-        ${lyricsBtnHTML}
+        ${toggleBtnHTML}
         <a href="${shareUrl}" target="_blank" title="WhatsApp షేర్" onclick="event.stopPropagation();"
            style="background:#25D366; color:#fff; width:40px; height:40px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; flex-shrink:0;">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
@@ -169,7 +222,7 @@ function createCardHTML(item) {
           </svg>
         </a>
       </div>
-      ${contentHTML}
+      ${contentBoxHTML}
     </div>
   `;
 }
