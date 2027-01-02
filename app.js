@@ -140,7 +140,7 @@ function createCardHTML(item) {
   const boxId = `text-${itemId || Math.random().toString(36).slice(2)}`;
   const encodedText = encodeURIComponent(textBody);
 
-  // Media Player (Songs: Audio | Videos: YouTube/Video | Sermons: PDF link if uploaded)
+  // Media Player (Songs: Audio | Videos: YouTube/Video)
   if (itemType === 'song' && fileUrl) {
     mediaHTML = `<audio controls preload="none" src="${fileUrl}" onclick="event.stopPropagation();"></audio>`;
   } else if (itemType === 'video') {
@@ -155,8 +155,6 @@ function createCardHTML(item) {
     } else if (fileUrl) {
       mediaHTML = `<video controls preload="metadata" src="${fileUrl}" onclick="event.stopPropagation();"></video>`;
     }
-  } else if (itemType === 'sermon' && fileUrl) {
-    mediaHTML = `<a href="${fileUrl}" target="_blank" onclick="event.stopPropagation();" class="lyrics-btn" style="display:inline-flex; align-items:center; gap:6px; text-decoration:none; margin-top:8px;">📄 PDF / ఫైల్ ఓపెన్ చేయండి</a>`;
   }
 
   // Per-card dynamic background image & opacity (auto-fit)
@@ -171,15 +169,14 @@ function createCardHTML(item) {
   const textStyle = hasBg ? 'style="color: #f8fafc;"' : '';
   const subTextStyle = hasBg ? 'style="color: #e2e8f0;"' : '';
 
-  // Toggle button label based on type
+  // Toggle button label based on type (Hidden for sermons)
   let toggleBtnLabel = '📜 లిరిక్స్ చూడండి';
-  if (itemType === 'sermon') toggleBtnLabel = '📖 వివరణ చదవండి';
   if (itemType === 'video') toggleBtnLabel = '📝 నోట్స్ చూడండి';
 
   let toggleBtnHTML = '';
   let contentBoxHTML = '';
 
-  if (textBody && textBody.trim().length > 0) {
+  if (itemType !== 'sermon' && textBody && textBody.trim().length > 0) {
     toggleBtnHTML = `<button type="button" class="lyrics-btn" onclick="event.stopPropagation(); toggleLyrics('${boxId}-wrap', this)" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center; gap:6px;">${toggleBtnLabel}</button>`;
     contentBoxHTML = `
       <div id="${boxId}-wrap" class="lyrics-box" style="display: none; color: #0f172a; margin-top: 10px;" onclick="event.stopPropagation();">
