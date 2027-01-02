@@ -13,7 +13,7 @@
     <nav>
       <a href="index.html">హోమ్</a>
       <a href="prayer.html">ప్రార్థన విజ్ఞప్తి</a>
-      <a href="auth.html" class="active">లాగిన్ / సైన్ అప్</a>
+      <a href="auth.html" id="navAuthLink" class="active">లాగిన్ / సైన్ అప్</a>
     </nav>
   </header>
 
@@ -22,12 +22,19 @@
       <p style="margin:0;">🔒 పూర్తి కంటెంట్ చూడటానికి దయచేసి <strong>లాగిన్</strong> లేదా <strong>సైన్ అప్</strong> అవ్వండి.</p>
     </div>
 
-    <div id="userStatus" class="card" style="display:none; margin-bottom: 20px;">
-      <h3>స్వాగతం, <span id="userNameDisplay"></span>!</h3>
-      <button onclick="logoutUser()" class="btn-danger">లాగౌట్ (Logout)</button>
+    <!-- Already Logged In Card (Centered & Clean) -->
+    <div id="userStatus" class="card" style="display:none; max-width:460px; margin:40px auto; text-align:center; padding:32px 24px; border-top:4px solid #16a34a;">
+      <div style="font-size:44px; margin-bottom:8px;">✅</div>
+      <h2 style="margin:0 0 8px;">స్వాగతం!</h2>
+      <p id="userNameDisplay" style="font-size:16px; font-weight:600; color:#2563eb; margin:0 0 24px; word-break:break-all;"></p>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <a href="index.html" class="btn-primary" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center; padding:10px 20px;">🏠 హోమ్ పేజీకి వెళ్లండి</a>
+        <button onclick="logoutUser()" class="btn-danger" style="padding:10px 20px;">🚪 లాగౌట్ (Logout)</button>
+      </div>
     </div>
 
-    <div class="grid">
+    <!-- Sign Up & Login Forms (Only visible when logged out) -->
+    <div id="authForms" class="grid">
       <form id="signupForm">
         <h2>కొత్త అకౌంట్ (Sign Up)</h2>
         <input type="text" id="su_name" placeholder="పూర్తి పేరు" required>
@@ -52,7 +59,7 @@
 
   <script src="config.js"></script>
   <script>
-    // Modern Toast Notification (replaces ugly browser alerts)
+    // Modern Toast Notification
     function showToast(message, type = 'success') {
       let container = document.querySelector('.toast-container');
       if (!container) {
@@ -70,10 +77,6 @@
 
     const params = new URLSearchParams(window.location.search);
     const nextPage = params.get('next');
-
-    if (nextPage) {
-      document.getElementById('redirectNotice').style.display = 'block';
-    }
 
     function redirectAfterAuth() {
       window.location.href = nextPage || 'index.html';
@@ -126,13 +129,29 @@
       setTimeout(redirectAfterAuth, 1200);
     });
 
-    // Check Current User
+    // Check Current User & Update UI
     async function checkUser() {
       const { data: { user } } = await supabaseClient.auth.getUser();
-      document.getElementById('userStatus').style.display = user ? 'block' : 'none';
+      const userStatus = document.getElementById('userStatus');
+      const authForms = document.getElementById('authForms');
+      const navAuthLink = document.getElementById('navAuthLink');
+      const redirectNotice = document.getElementById('redirectNotice');
+
       if (user) {
+        // Hide forms, notice, and navbar login button
+        if (authForms) authForms.style.display = 'none';
+        if (navAuthLink) navAuthLink.style.display = 'none';
+        if (redirectNotice) redirectNotice.style.display = 'none';
+        // Show clean logged-in card
+        if (userStatus) userStatus.style.display = 'block';
         document.getElementById('userNameDisplay').innerText = user.email;
         if (nextPage) redirectAfterAuth();
+      } else {
+        // Show forms and navbar login button
+        if (authForms) authForms.style.display = '';
+        if (navAuthLink) navAuthLink.style.display = '';
+        if (userStatus) userStatus.style.display = 'none';
+        if (redirectNotice) redirectNotice.style.display = nextPage ? 'block' : 'none';
       }
     }
 
