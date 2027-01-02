@@ -81,7 +81,7 @@ function playYouTube(container, videoId) {
 }
 
 // =============================================
-// 4. కార్డ్ HTML తయారు చేసే ఫంక్షన్ (Audio + Video + Thumbnail + Lyrics)
+// 4. కార్డ్ HTML తయారు చేసే ఫంక్షన్ (Audio + Video + Thumbnail + Lyrics + Dynamic BG)
 // =============================================
 function createCardHTML(item) {
   let mediaHTML = '';
@@ -91,8 +91,12 @@ function createCardHTML(item) {
   const fileUrl = item.file_url || item.url || '';
   const activeUrl = ytUrl || fileUrl;
 
-  const skipKeys = ['id', 'created_at', 'updated_at', 'title', 'category', 'content_type', 'type', 'file_url', 'url', 'youtube_url', 'video_url', 'youtube_link', 'link', 'scripture'];
-  let lyricsText = item.lyrics || item.content || item.description || item.body || item.text || item.lyrics_text || item.notes || item.summary || '';
+  const skipKeys = [
+    'id', 'created_at', 'updated_at', 'title', 'category', 'content_type', 'type',
+    'file_url', 'url', 'youtube_url', 'video_url', 'youtube_link', 'link',
+    'scripture', 'scripture_ref', 'bg_image_url', 'bg_opacity', 'topic'
+  ];
+  let lyricsText = item.lyrics || item.content || item.description || item.body || item.body_text || item.text || item.lyrics_text || item.notes || item.summary || '';
   if (!lyricsText && itemType === 'song') {
     for (const [k, v] of Object.entries(item)) {
       if (!skipKeys.includes(k) && typeof v === 'string' && v.trim().length > 20) {
@@ -119,14 +123,26 @@ function createCardHTML(item) {
     }
   }
 
+  // Per-card dynamic background image & opacity (auto-fit)
+  const op = item.bg_opacity ?? 0.65;
+  const hasBg = Boolean(item.bg_image_url);
+  const bgStyle = hasBg
+    ? `background-image: linear-gradient(rgba(15, 23, 42, ${op}), rgba(15, 23, 42, ${op})), url('${item.bg_image_url}'); background-size: cover; background-position: center; background-repeat: no-repeat; overflow: hidden; color: #ffffff; border: 1px solid rgba(255,255,255,0.18);`
+    : '';
+  const badgeStyle = hasBg
+    ? 'style="background: rgba(255, 255, 255, 0.22); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35);"'
+    : '';
+  const textStyle = hasBg ? 'style="color: #f8fafc;"' : '';
+  const subTextStyle = hasBg ? 'style="color: #e2e8f0;"' : '';
+
   let contentHTML = '';
   let lyricsBtnHTML = '';
 
   if (itemType === 'song' && lyricsText) {
     lyricsBtnHTML = `<button type="button" class="lyrics-btn" onclick="event.stopPropagation(); toggleLyrics('${lyricsId}', this)" style="flex:1; margin:0; display:flex; align-items:center; justify-content:center; gap:6px;">📜 లిరిక్స్ చూడండి</button>`;
-    contentHTML = `<div id="${lyricsId}" class="lyrics-box" style="display: none;" onclick="event.stopPropagation();">${lyricsText}</div>`;
+    contentHTML = `<div id="${lyricsId}" class="lyrics-box" style="display: none; color: #0f172a;" onclick="event.stopPropagation();">${lyricsText}</div>`;
   } else if (item.content && itemType !== 'song') {
-    contentHTML = `<p class="content-preview">${item.content}</p>`;
+    contentHTML = `<p class="content-preview" ${subTextStyle}>${item.content}</p>`;
   }
 
   const shareUrl = getWhatsAppShareLink(item.title || '', itemType.toUpperCase());
@@ -136,13 +152,13 @@ function createCardHTML(item) {
   const cardClick = `onclick="openMediaModal('${safeTitle}', '${activeUrl}', '${itemType}', '${encodedText}')"`;
 
   return `
-    <div class="card" ${cardClick} style="cursor:${activeUrl ? 'pointer' : 'default'};">
+    <div class="card" ${cardClick} style="cursor:${activeUrl ? 'pointer' : 'default'}; ${bgStyle}">
       <div class="card-meta">
-        <span class="badge">${itemType.toUpperCase()}</span>
-        ${item.category ? `<span class="badge secondary">${item.category}</span>` : ''}
+        <span class="badge" ${badgeStyle}>${itemType.toUpperCase()}</span>
+        ${item.category ? `<span class="badge secondary" ${badgeStyle}>${item.category}</span>` : ''}
       </div>
-      <h3>${item.title || ''}</h3>
-      ${item.scripture ? `<p><strong>వాక్యం:</strong> ${item.scripture}</p>` : ''}
+      <h3 ${textStyle}>${item.title || ''}</h3>
+      ${item.scripture || item.scripture_ref ? `<p ${subTextStyle}><strong>వాక్యం:</strong> ${item.scripture || item.scripture_ref}</p>` : ''}
       ${mediaHTML}
       <div class="card-actions" style="display:flex; align-items:center; gap:10px; margin-top:12px;">
         ${lyricsBtnHTML}
