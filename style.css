@@ -2001,3 +2001,10 @@ form button {
   .tnh-b-zoom-label { display: none; }
   .tnh-bm-panel { right: 8px; width: 210px; }
 }
+
+/* Table of Contents Panel (Left Side) */
+.tnh-toc-panel {
+  right: auto !important;
+  left: 12px;
+  width: 260px;
+}

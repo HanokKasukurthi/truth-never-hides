@@ -1,6 +1,6 @@
 // =============================================
 // Truth Never Hides - 3D Flipbook PDF Reader
-// Features: 3D Page Flip + Zoom + Bookmarks + Auto Resume + Fullscreen
+// Features: 3D Page Flip + Zoom + Bookmarks + Auto Resume + Table of Contents + Fullscreen
 // =============================================
 
 (function () {
@@ -69,7 +69,7 @@
           <!-- Royal Minimal Toolbar -->
           <div class="tnh-book-toolbar">
             <div class="tnh-book-title-wrap">
-              <span>📖</span>
+              <button type="button" id="tnhTocBtn" class="tnh-b-btn" title="విషయ సూచిక (Table of Contents)">☰</button>
               <span id="tnhBookTitle" class="tnh-book-title">Book Reader</span>
             </div>
 
@@ -111,7 +111,18 @@
               <p>పుస్తకం తెరుస్తోంది...</p>
             </div>
 
-            <!-- Bookmarks Side Drawer -->
+            <!-- Table of Contents Side Drawer (Left) -->
+            <div id="tnhTocPanel" class="tnh-bm-panel tnh-toc-panel" style="display:none;">
+              <div class="tnh-bm-header">
+                <strong>☰ విషయ సూచిక (Contents)</strong>
+                <button type="button" id="tnhTocCloseBtn">✕</button>
+              </div>
+              <div id="tnhTocList" class="tnh-bm-list">
+                <p class="tnh-bm-empty">లోడ్ అవుతోంది...</p>
+              </div>
+            </div>
+
+            <!-- Bookmarks Side Drawer (Right) -->
             <div id="tnhBookmarkPanel" class="tnh-bm-panel" style="display:none;">
               <div class="tnh-bm-header">
                 <strong>📑 బుక్‌మార్క్స్</strong>
@@ -128,7 +139,7 @@
           </div>
 
           <div class="tnh-book-hint">
-            పేజీ మూలను లాగండి లేదా <strong>‹ ›</strong> నొక్కండి • <strong>🔖</strong> తో సేవ్ చేసిన పేజీ ఎక్కడి నుండైనా మళ్ళీ తెరవండి
+            పేజీ మూలను లాగండి లేదా <strong>‹ ›</strong> నొక్కండి • <strong>☰</strong> విషయ సూచిక • <strong>🔖</strong> బుక్‌మార్క్
           </div>
         </div>
       </div>
@@ -148,6 +159,12 @@
     document.getElementById('tnhBookZoomIn').addEventListener('click', () => applyZoom(zoomLevel + 0.2));
     document.getElementById('tnhBookZoomOut').addEventListener('click', () => applyZoom(zoomLevel - 0.2));
     document.getElementById('tnhBookZoomLabel').addEventListener('click', () => applyZoom(1.0));
+
+    // Table of Contents events
+    document.getElementById('tnhTocBtn').addEventListener('click', toggleTocPanel);
+    document.getElementById('tnhTocCloseBtn').addEventListener('click', () => {
+      document.getElementById('tnhTocPanel').style.display = 'none';
+    });
 
     // Bookmark events
     document.getElementById('tnhBookmarkToggle').addEventListener('click', toggleCurrentBookmark);
@@ -195,6 +212,71 @@
     if (label) label.innerText = `${Math.round(zoomLevel * 100)}%`;
   }
 
+  // ---- Table of Contents Functions ----
+  function toggleTocPanel() {
+    const panel = document.getElementById('tnhTocPanel');
+    const bmPanel = document.getElementById('tnhBookmarkPanel');
+    if (!panel) return;
+    if (bmPanel) bmPanel.style.display = 'none';
+    const isOpening = panel.style.display === 'none';
+    panel.style.display = isOpening ? 'flex' : 'none';
+    if (isOpening) loadTableOfContents();
+  }
+
+  async function loadTableOfContents() {
+    const listEl = document.getElementById('tnhTocList');
+    if (!listEl || !pdfDoc) return;
+    listEl.innerHTML = `<p class="tnh-bm-empty">విషయ సూచిక లోడ్ అవుతోంది...</p>`;
+
+    try {
+      const outline = await pdfDoc.getOutline();
+      if (!outline || outline.length === 0) {
+        listEl.innerHTML = `<p class="tnh-bm-empty">ఈ PDF లో అంతర్గత విషయ సూచిక (Table of Contents) లేదు.<br>పైన ఉన్న పేజీ నంబర్ బాక్స్‌లో నేరుగా పేజీ నంబర్ ఎంటర్ చేసి వెళ్లవచ్చు.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+
+      async function renderOutlineItems(items, level = 0) {
+        for (const item of items) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tnh-bm-go';
+          btn.style.paddingLeft = `${10 + level * 14}px`;
+          btn.style.fontSize = level === 0 ? '13px' : '12px';
+          btn.innerText = item.title || 'Section';
+
+          btn.addEventListener('click', async () => {
+            try {
+              let dest = item.dest;
+              if (typeof dest === 'string') {
+                dest = await pdfDoc.getDestination(dest);
+              }
+              if (Array.isArray(dest) && dest[0]) {
+                const pageIndex = await pdfDoc.getPageIndex(dest[0]);
+                pageFlip?.flip(pageIndex);
+                document.getElementById('tnhTocPanel').style.display = 'none';
+              }
+            } catch (err) {
+              console.warn('TOC jump error:', err);
+            }
+          });
+
+          listEl.appendChild(btn);
+
+          if (item.items && item.items.length > 0) {
+            await renderOutlineItems(item.items, level + 1);
+          }
+        }
+      }
+
+      await renderOutlineItems(outline, 0);
+    } catch (e) {
+      listEl.innerHTML = `<p class="tnh-bm-empty">విషయ సూచికను లోడ్ చేయడంలో సమస్య వచ్చింది.</p>`;
+    }
+  }
+
+  // ---- Bookmarks Functions ----
   function updateBookmarkIcon() {
     const btn = document.getElementById('tnhBookmarkToggle');
     if (!btn || !currentPdfUrl) return;
@@ -225,7 +307,9 @@
 
   function toggleBookmarkPanel() {
     const panel = document.getElementById('tnhBookmarkPanel');
+    const tocPanel = document.getElementById('tnhTocPanel');
     if (!panel) return;
+    if (tocPanel) tocPanel.style.display = 'none';
     const open = panel.style.display === 'none';
     panel.style.display = open ? 'flex' : 'none';
     if (open) renderBookmarkList();
@@ -278,7 +362,10 @@
     }
     const container = document.getElementById('tnhFlipBook');
     if (container) container.innerHTML = '';
-    document.getElementById('tnhBookmarkPanel').style.display = 'none';
+    const bmPanel = document.getElementById('tnhBookmarkPanel');
+    if (bmPanel) bmPanel.style.display = 'none';
+    const tocPanel = document.getElementById('tnhTocPanel');
+    if (tocPanel) tocPanel.style.display = 'none';
     renderedPages.clear();
     renderQueue.clear();
     applyZoom(1.0);
@@ -352,6 +439,7 @@
     document.getElementById('tnhBookDownload').href = url;
     document.getElementById('tnhBookPageInput').value = savedPage;
     document.getElementById('tnhBookmarkPanel').style.display = 'none';
+    document.getElementById('tnhTocPanel').style.display = 'none';
     loader.style.display = 'flex';
     loader.innerHTML = `<div class="tnh-b-spinner"></div><p>పుస్తకం తెరుస్తోంది...</p>`;
     container.innerHTML = '';
