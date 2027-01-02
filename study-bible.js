@@ -222,3 +222,23 @@ function navigateChapter(dir) {
 }
 
 initStudyBible();
+
+// Link Top Prev/Next Chapter buttons to existing Bottom buttons
+const prevTop = document.getElementById('prevChapterTop');
+const nextTop = document.getElementById('nextChapterTop');
+const prevBottom = document.getElementById('prevChapterBtn') || document.querySelector('[onclick*="prevChapter"]');
+const nextBottom = document.getElementById('nextChapterBtn') || document.querySelector('[onclick*="nextChapter"]');
+
+if (prevTop && prevBottom) {
+  prevTop.addEventListener('click', () => {
+    prevBottom.click();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+if (nextTop && nextBottom) {
+  nextTop.addEventListener('click', () => {
+    nextBottom.click();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
