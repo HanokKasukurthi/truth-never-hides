@@ -1890,3 +1890,114 @@ form button {
   .tnh-side-arrow { display: none; }
   .tnh-b-divider { display: none; }
 }
+
+/* Zoom Wrapper & Label */
+.tnh-zoom-wrap {
+  transition: transform 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tnh-b-zoom-label {
+  font-size: 12px;
+  min-width: 40px;
+  text-align: center;
+  color: #fef3c7;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Active Bookmark Button */
+#tnhBookmarkToggle.active-bm {
+  background: #d97706 !important;
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+}
+
+/* Bookmarks Side Drawer */
+.tnh-bm-panel {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 240px;
+  max-height: 75%;
+  background: #0f172a;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 12px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.tnh-bm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: #1e293b;
+  color: #fef3c7;
+  font-size: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tnh-bm-header button {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.tnh-bm-list {
+  padding: 8px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tnh-bm-empty {
+  color: #94a3b8;
+  font-size: 12px;
+  text-align: center;
+  padding: 16px 8px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.tnh-bm-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tnh-bm-go {
+  flex: 1;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #1e293b;
+  color: #f8fafc;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.tnh-bm-go:hover { background: #334155; }
+
+.tnh-bm-del {
+  background: rgba(220, 38, 38, 0.2);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  color: #fca5a5;
+  border-radius: 8px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .tnh-b-zoom-label { display: none; }
+  .tnh-bm-panel { right: 8px; width: 210px; }
+}

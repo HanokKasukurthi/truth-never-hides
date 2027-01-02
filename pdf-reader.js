@@ -1,5 +1,6 @@
 // =============================================
-// Truth Never Hides - Real Book Flip PDF Reader (PDF.js + StPageFlip)
+// Truth Never Hides - 3D Flipbook PDF Reader
+// Features: 3D Page Flip + Zoom + Bookmarks + Auto Resume + Fullscreen
 // =============================================
 
 (function () {
@@ -11,11 +12,36 @@
   let pdfDoc = null;
   let pageFlip = null;
   let totalPages = 0;
+  let currentPdfUrl = '';
+  let currentPage = 1;
+  let zoomLevel = 1.0;
+
   let renderedPages = new Set();
   let renderQueue = new Set();
   let isRendering = false;
   let baseWidth = 420;
   let baseHeight = 594;
+
+  const BOOKMARKS_KEY = 'tnh_pdf_bookmarks';
+  const PROGRESS_KEY = 'tnh_pdf_progress';
+
+  // ---- Storage Helpers ----
+  function getBookmarks() {
+    try { return JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || '{}'); }
+    catch { return {}; }
+  }
+  function saveBookmarks(data) {
+    localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(data));
+  }
+  function getProgress() {
+    try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}'); }
+    catch { return {}; }
+  }
+  function saveProgress(url, page) {
+    const p = getProgress();
+    p[url] = page;
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
+  }
 
   function loadScript(src) {
     return new Promise((resolve, reject) => {
@@ -48,6 +74,7 @@
             </div>
 
             <div class="tnh-book-controls">
+              <!-- Page Navigation -->
               <button type="button" id="tnhBookPrev" class="tnh-b-btn" title="మునుపటి పేజీ">‹</button>
               <div class="tnh-b-pagejump">
                 <input type="number" id="tnhBookPageInput" min="1" value="1" />
@@ -57,6 +84,20 @@
 
               <span class="tnh-b-divider"></span>
 
+              <!-- Zoom Controls -->
+              <button type="button" id="tnhBookZoomOut" class="tnh-b-btn" title="Zoom Out">−</button>
+              <span id="tnhBookZoomLabel" class="tnh-b-zoom-label" title="Reset Zoom">100%</span>
+              <button type="button" id="tnhBookZoomIn" class="tnh-b-btn" title="Zoom In">+</button>
+
+              <span class="tnh-b-divider"></span>
+
+              <!-- Bookmark Controls -->
+              <button type="button" id="tnhBookmarkToggle" class="tnh-b-btn" title="ఈ పేజీని బుక్‌మార్క్ చేయండి">🔖</button>
+              <button type="button" id="tnhBookmarkListBtn" class="tnh-b-btn" title="సేవ్ చేసిన బుక్‌మార్క్స్">📑</button>
+
+              <span class="tnh-b-divider"></span>
+
+              <!-- Fullscreen / Download / Close -->
               <button type="button" id="tnhBookFullscreen" class="tnh-b-btn" title="Fullscreen">⛶</button>
               <a id="tnhBookDownload" href="#" target="_blank" download class="tnh-b-btn tnh-b-dl" title="డౌన్‌లోడ్">⬇</a>
               <button type="button" id="tnhBookClose" class="tnh-b-btn tnh-b-close" title="మూసివేయండి">✕</button>
@@ -70,13 +111,24 @@
               <p>పుస్తకం తెరుస్తోంది...</p>
             </div>
 
+            <!-- Bookmarks Side Drawer -->
+            <div id="tnhBookmarkPanel" class="tnh-bm-panel" style="display:none;">
+              <div class="tnh-bm-header">
+                <strong>📑 బుక్‌మార్క్స్</strong>
+                <button type="button" id="tnhBmCloseBtn">✕</button>
+              </div>
+              <div id="tnhBmList" class="tnh-bm-list"></div>
+            </div>
+
             <button type="button" id="tnhSidePrev" class="tnh-side-arrow left" title="మునుపటి పేజీ">‹</button>
-            <div id="tnhFlipBook" class="tnh-flipbook-container"></div>
+            <div id="tnhZoomWrap" class="tnh-zoom-wrap">
+              <div id="tnhFlipBook" class="tnh-flipbook-container"></div>
+            </div>
             <button type="button" id="tnhSideNext" class="tnh-side-arrow right" title="తరువాతి పేజీ">›</button>
           </div>
 
           <div class="tnh-book-hint">
-            పేజీ మూలను లాగండి లేదా <strong>‹ ›</strong> / Arrow keys నొక్కి చదవండి
+            పేజీ మూలను లాగండి లేదా <strong>‹ ›</strong> నొక్కండి • <strong>🔖</strong> తో సేవ్ చేసిన పేజీ ఎక్కడి నుండైనా మళ్ళీ తెరవండి
           </div>
         </div>
       </div>
@@ -84,6 +136,7 @@
 
     document.body.insertAdjacentHTML('beforeend', modalHTML);
 
+    // Navigation events
     document.getElementById('tnhBookClose').addEventListener('click', closeBook);
     document.getElementById('tnhBookPrev').addEventListener('click', () => pageFlip?.flipPrev());
     document.getElementById('tnhBookNext').addEventListener('click', () => pageFlip?.flipNext());
@@ -91,6 +144,19 @@
     document.getElementById('tnhSideNext').addEventListener('click', () => pageFlip?.flipNext());
     document.getElementById('tnhBookFullscreen').addEventListener('click', toggleFullscreen);
 
+    // Zoom events
+    document.getElementById('tnhBookZoomIn').addEventListener('click', () => applyZoom(zoomLevel + 0.2));
+    document.getElementById('tnhBookZoomOut').addEventListener('click', () => applyZoom(zoomLevel - 0.2));
+    document.getElementById('tnhBookZoomLabel').addEventListener('click', () => applyZoom(1.0));
+
+    // Bookmark events
+    document.getElementById('tnhBookmarkToggle').addEventListener('click', toggleCurrentBookmark);
+    document.getElementById('tnhBookmarkListBtn').addEventListener('click', toggleBookmarkPanel);
+    document.getElementById('tnhBmCloseBtn').addEventListener('click', () => {
+      document.getElementById('tnhBookmarkPanel').style.display = 'none';
+    });
+
+    // Page jump
     document.getElementById('tnhBookPageInput').addEventListener('change', (e) => {
       const val = parseInt(e.target.value, 10);
       if (!pageFlip || isNaN(val)) return;
@@ -108,6 +174,96 @@
       if (e.key === 'Escape') closeBook();
       if (e.key === 'ArrowLeft') pageFlip?.flipPrev();
       if (e.key === 'ArrowRight') pageFlip?.flipNext();
+      if (e.key === '+' || e.key === '=') applyZoom(zoomLevel + 0.2);
+      if (e.key === '-') applyZoom(zoomLevel - 0.2);
+    });
+  }
+
+  function applyZoom(newZoom) {
+    zoomLevel = Math.min(2.2, Math.max(0.8, +newZoom.toFixed(2)));
+    const wrap = document.getElementById('tnhZoomWrap');
+    const stage = document.getElementById('tnhBookStage');
+    const label = document.getElementById('tnhBookZoomLabel');
+    if (wrap) {
+      wrap.style.transform = `scale(${zoomLevel})`;
+      wrap.style.transformOrigin = zoomLevel > 1 ? 'top center' : 'center center';
+    }
+    if (stage) {
+      stage.style.overflow = zoomLevel > 1 ? 'auto' : 'hidden';
+      stage.style.alignItems = zoomLevel > 1 ? 'flex-start' : 'center';
+    }
+    if (label) label.innerText = `${Math.round(zoomLevel * 100)}%`;
+  }
+
+  function updateBookmarkIcon() {
+    const btn = document.getElementById('tnhBookmarkToggle');
+    if (!btn || !currentPdfUrl) return;
+    const all = getBookmarks();
+    const list = all[currentPdfUrl] || [];
+    const exists = list.includes(currentPage);
+    btn.classList.toggle('active-bm', exists);
+    btn.title = exists ? 'బుక్‌మార్క్ తీసివేయండి' : 'ఈ పేజీని బుక్‌మార్క్ చేయండి';
+  }
+
+  function toggleCurrentBookmark() {
+    if (!currentPdfUrl) return;
+    const all = getBookmarks();
+    let list = all[currentPdfUrl] || [];
+    if (list.includes(currentPage)) {
+      list = list.filter(p => p !== currentPage);
+      if (typeof showToast === 'function') showToast(`పేజీ ${currentPage} బుక్‌మార్క్ తీసివేయబడింది`, 'info');
+    } else {
+      list.push(currentPage);
+      list.sort((a, b) => a - b);
+      if (typeof showToast === 'function') showToast(`పేజీ ${currentPage} బుక్‌మార్క్ సేవ్ అయింది!`, 'success');
+    }
+    all[currentPdfUrl] = list;
+    saveBookmarks(all);
+    updateBookmarkIcon();
+    renderBookmarkList();
+  }
+
+  function toggleBookmarkPanel() {
+    const panel = document.getElementById('tnhBookmarkPanel');
+    if (!panel) return;
+    const open = panel.style.display === 'none';
+    panel.style.display = open ? 'flex' : 'none';
+    if (open) renderBookmarkList();
+  }
+
+  function renderBookmarkList() {
+    const listEl = document.getElementById('tnhBmList');
+    if (!listEl) return;
+    const all = getBookmarks();
+    const list = all[currentPdfUrl] || [];
+    if (!list.length) {
+      listEl.innerHTML = `<p class="tnh-bm-empty">ఇంకా బుక్‌మార్క్స్ లేవు.<br>🔖 బటన్ నొక్కి పేజీని సేవ్ చేయండి.</p>`;
+      return;
+    }
+    listEl.innerHTML = list.map(p => `
+      <div class="tnh-bm-item">
+        <button type="button" class="tnh-bm-go" data-page="${p}">📄 పేజీ ${p}</button>
+        <button type="button" class="tnh-bm-del" data-del="${p}" title="Delete">🗑</button>
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('.tnh-bm-go').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = parseInt(btn.dataset.page, 10);
+        pageFlip?.flip(p - 1);
+        document.getElementById('tnhBookmarkPanel').style.display = 'none';
+      });
+    });
+
+    listEl.querySelectorAll('.tnh-bm-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = parseInt(btn.dataset.del, 10);
+        const allB = getBookmarks();
+        allB[currentPdfUrl] = (allB[currentPdfUrl] || []).filter(x => x !== p);
+        saveBookmarks(allB);
+        updateBookmarkIcon();
+        renderBookmarkList();
+      });
     });
   }
 
@@ -122,8 +278,10 @@
     }
     const container = document.getElementById('tnhFlipBook');
     if (container) container.innerHTML = '';
+    document.getElementById('tnhBookmarkPanel').style.display = 'none';
     renderedPages.clear();
     renderQueue.clear();
+    applyZoom(1.0);
   }
 
   function toggleFullscreen() {
@@ -132,7 +290,6 @@
     else document.exitFullscreen?.();
   }
 
-  // Lazy queue renderer so 300+ page PDFs open fast
   function queuePagesAround(pageIndex) {
     const start = Math.max(1, pageIndex - 1);
     const end = Math.min(totalPages, pageIndex + 4);
@@ -154,8 +311,7 @@
       if (canvas && !renderedPages.has(pNum)) {
         const page = await pdfDoc.getPage(pNum);
         const vp1 = page.getViewport({ scale: 1 });
-        // Crisp retina scale
-        const targetScale = (baseWidth / vp1.width) * (window.devicePixelRatio > 1 ? 1.5 : 1.25);
+        const targetScale = (baseWidth / vp1.width) * (window.devicePixelRatio > 1 ? 1.6 : 1.3);
         const viewport = page.getViewport({ scale: targetScale });
         canvas.width = viewport.width;
         canvas.height = viewport.height;
@@ -176,13 +332,17 @@
   window.openModernPdf = async function (url, title = 'Book') {
     createBookModalIfMissing();
 
-    // Reset if previously open
     if (pageFlip) {
       pageFlip.destroy();
       pageFlip = null;
     }
     renderedPages.clear();
     renderQueue.clear();
+    currentPdfUrl = url;
+    applyZoom(1.0);
+
+    const savedPage = Math.max(1, parseInt(getProgress()[url] || 1, 10));
+    currentPage = savedPage;
 
     const modal = document.getElementById('tnhBookModal');
     const loader = document.getElementById('tnhBookLoader');
@@ -190,7 +350,8 @@
 
     document.getElementById('tnhBookTitle').innerText = title;
     document.getElementById('tnhBookDownload').href = url;
-    document.getElementById('tnhBookPageInput').value = 1;
+    document.getElementById('tnhBookPageInput').value = savedPage;
+    document.getElementById('tnhBookmarkPanel').style.display = 'none';
     loader.style.display = 'flex';
     loader.innerHTML = `<div class="tnh-b-spinner"></div><p>పుస్తకం తెరుస్తోంది...</p>`;
     container.innerHTML = '';
@@ -202,10 +363,11 @@
       pdfDoc = await window.pdfjsLib.getDocument(url).promise;
       totalPages = pdfDoc.numPages;
 
+      if (savedPage > totalPages) currentPage = 1;
       document.getElementById('tnhBookTotal').innerText = totalPages;
       document.getElementById('tnhBookPageInput').max = totalPages;
+      document.getElementById('tnhBookPageInput').value = currentPage;
 
-      // Calculate ideal page size from first page aspect ratio
       const firstPage = await pdfDoc.getPage(1);
       const vp = firstPage.getViewport({ scale: 1 });
       const ratio = vp.height / vp.width;
@@ -222,7 +384,6 @@
         baseHeight = Math.round(baseWidth * ratio);
       }
 
-      // Build lightweight page shells
       const frag = document.createDocumentFragment();
       for (let i = 1; i <= totalPages; i++) {
         const div = document.createElement('div');
@@ -250,20 +411,26 @@
         usePortrait: isMobile,
         maxShadowOpacity: 0.45,
         showCover: false,
-        mobileScrollSupport: true
+        mobileScrollSupport: true,
+        startPage: currentPage - 1
       });
 
       pageFlip.loadFromHTML(container.querySelectorAll('.tnh-book-page'));
 
       pageFlip.on('flip', (e) => {
-        const current = e.data + 1;
-        document.getElementById('tnhBookPageInput').value = current;
-        queuePagesAround(current);
+        currentPage = e.data + 1;
+        document.getElementById('tnhBookPageInput').value = currentPage;
+        saveProgress(currentPdfUrl, currentPage);
+        updateBookmarkIcon();
+        queuePagesAround(currentPage);
       });
 
+      updateBookmarkIcon();
       loader.style.display = 'none';
-      // Render first few pages immediately
-      queuePagesAround(1);
+      queuePagesAround(currentPage);
+      if (currentPage > 1 && typeof showToast === 'function') {
+        showToast(`పేజీ ${currentPage} నుండి కొనసాగుతోంది`, 'info');
+      }
     } catch (err) {
       console.error('Flipbook load error:', err);
       loader.innerHTML = `<p style="color:#f87171;">పుస్తకం లోడ్ కాలేదు. <a href="${url}" target="_blank" style="color:#60a5fa; text-decoration:underline;">ఇక్కడ క్లిక్ చేసి ఓపెన్ చేయండి</a></p>`;
