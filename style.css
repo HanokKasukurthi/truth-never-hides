@@ -1445,3 +1445,59 @@ body.dark-mode .uf-letter-btn.active {
 body.dark-mode .uf-count {
   color: #cbd5e1;
 }
+
+/* =============================================
+   Mobile Overflow Fix for Admin Panel & Forms
+   ============================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.container,
+.card,
+form {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+form input,
+form select,
+form textarea,
+form button {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Fix side-by-side inputs inside forms on small screens */
+@media (max-width: 600px) {
+  .container {
+    padding: 12px;
+  }
+
+  form {
+    padding: 16px;
+  }
+
+  form [style*="display:flex"],
+  form [style*="display: flex"] {
+    flex-wrap: wrap !important;
+  }
+
+  form [style*="display:flex"] > *,
+  form [style*="display: flex"] > * {
+    flex: 1 1 100% !important;
+    min-width: 0 !important;
+  }
+
+  input[type="file"] {
+    font-size: 0.85rem;
+  }
+}
