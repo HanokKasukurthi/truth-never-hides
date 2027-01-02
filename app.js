@@ -169,10 +169,11 @@ function createCardHTML(item) {
   const textStyle = hasBg ? 'style="color: #f8fafc;"' : '';
   const subTextStyle = hasBg ? 'style="color: #e2e8f0;"' : '';
 
+  
   // Toggle button label based on type (Hidden for sermons)
   let toggleBtnLabel = '📜 లిరిక్స్ చూడండి';
-  if (itemType === 'video') toggleBtnLabel = '📝 నోట్స్ చూడండి';
-
+  if (itemType === 'video') toggleBtnLabel = '🎬 వీడియో చూడండి';
+  if (itemType === 'commentary') toggleBtnLabel = '📖 వివరణ చూడండి';
   let toggleBtnHTML = '';
   let contentBoxHTML = '';
 
