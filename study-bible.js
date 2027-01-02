@@ -2,12 +2,6 @@
 // Truth Never Hides - Study Bible Reader Logic
 // =============================================
 
-// const BIBLE_BOOKS = [
-//   { id: 'james', name: 'యాకోబు పత్రిక (James)' }
-//   // తర్వాత కొత్త పుస్తకాలు యాడ్ చేసినప్పుడు ఇక్కడ ఆ లైన్ యాడ్ చేయండి:
-//   // { id: 'john', name: 'యోహాను సువార్త (John)' }
-// ];
-
 const BIBLE_BOOKS = (typeof ALL_BIBLE_BOOKS !== 'undefined')
   ? ALL_BIBLE_BOOKS.filter(b => b.available)
   : [{ id: 'james', name: 'యాకోబు పత్రిక (James)' }];
@@ -50,10 +44,16 @@ function initStudyBible() {
   if (btnDec) btnDec.addEventListener('click', () => changeFontSize(-1));
   if (btnInc) btnInc.addEventListener('click', () => changeFontSize(1));
 
+  // Bottom & Top Chapter Navigation Buttons
   const prevBtn = document.getElementById('prevChapterBtn');
   const nextBtn = document.getElementById('nextChapterBtn');
+  const prevTop = document.getElementById('prevChapterTop');
+  const nextTop = document.getElementById('nextChapterTop');
+
   if (prevBtn) prevBtn.addEventListener('click', () => navigateChapter(-1));
   if (nextBtn) nextBtn.addEventListener('click', () => navigateChapter(1));
+  if (prevTop) prevTop.addEventListener('click', () => navigateChapter(-1));
+  if (nextTop) nextTop.addEventListener('click', () => navigateChapter(1));
 
   loadBook(currentBookId);
 }
@@ -222,23 +222,3 @@ function navigateChapter(dir) {
 }
 
 initStudyBible();
-
-// Link Top Prev/Next Chapter buttons to existing Bottom buttons
-const prevTop = document.getElementById('prevChapterTop');
-const nextTop = document.getElementById('nextChapterTop');
-const prevBottom = document.getElementById('prevChapterBtn') || document.querySelector('[onclick*="prevChapter"]');
-const nextBottom = document.getElementById('nextChapterBtn') || document.querySelector('[onclick*="nextChapter"]');
-
-if (prevTop && prevBottom) {
-  prevTop.addEventListener('click', () => {
-    prevBottom.click();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-}
-
-if (nextTop && nextBottom) {
-  nextTop.addEventListener('click', () => {
-    nextBottom.click();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-}
