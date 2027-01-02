@@ -677,9 +677,12 @@ async function applyDynamicCardStyles() {
     card.style.backgroundImage = `linear-gradient(rgba(15, 23, 42, ${op}), rgba(15, 23, 42, ${op})), url('${imgUrl}')`;
     card.style.backgroundSize = 'cover';
     card.style.backgroundPosition = 'center';
+    card.style.backgroundRepeat = 'no-repeat';
+    card.style.overflow = 'hidden';
     card.style.color = '#ffffff';
     card.style.border = '1px solid rgba(255,255,255,0.18)';
 
+    // Badges clear ga kanipinchela
     const h3 = card.querySelector('h3');
     if (h3) h3.style.color = '#ffffff';
     card.querySelectorAll('p, strong').forEach(el => {
