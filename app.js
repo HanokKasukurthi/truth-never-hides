@@ -475,8 +475,13 @@ function ensureMediaModal() {
 }
 
 window.openMediaModal = function (title, url, type, textContent) {
-  // Modern PDF.js Reader for PDF files
-  if (url && url.toLowerCase().includes('.pdf') && typeof window.openModernPdf === 'function') {
+  // Check if URL is a PDF (even with query params or uppercase) OR sermon with a file URL
+  const isPdf = url && (
+    url.toLowerCase().includes('.pdf') ||
+    (type === 'sermon' && !getYouTubeId(url))
+  );
+
+  if (isPdf && typeof window.openModernPdf === 'function') {
     window.openModernPdf(url, title || 'Document');
     return;
   }
