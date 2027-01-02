@@ -202,9 +202,9 @@ function createCardHTML(item) {
           <span class="badge" ${badgeStyle}>${itemType.toUpperCase()}</span>
           ${item.category ? `<span class="badge secondary" ${badgeStyle}>${item.category}</span>` : ''}
         </div>
-        <button type="button" onclick="event.stopPropagation(); toggleFavorite('${itemId}', this)"
+        <button type="button" class="fav-circle-btn" onclick="event.stopPropagation(); toggleFavorite('${itemId}', this)"
                 title="${isFav ? 'ఇష్టమైన వాటి నుండి తీసివేయండి' : 'ఇష్టమైన వాటిలో చేర్చండి'}"
-                style="background:rgba(15,23,42,0.45); border:1px solid rgba(255,255,255,0.3); border-radius:50%; width:34px; height:34px; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                style="background:rgba(15,23,42,0.55) !important; border:1px solid rgba(255,255,255,0.35) !important; border-radius:50% !important; width:36px !important; height:36px !important; min-width:36px !important; padding:0 !important; cursor:pointer; font-size:17px; display:inline-flex !important; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 2px 6px rgba(0,0,0,0.18);">
           ${isFav ? '❤️' : '🤍'}
         </button>
       </div>
