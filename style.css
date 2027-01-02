@@ -1055,3 +1055,114 @@ body.dark-mode .hero a:first-of-type {
 body.dark-mode section a {
   color: #93c5fd !important;
 }
+
+/* =============================================
+   Songs Filter Panel & Letter-Wise Bar
+   ============================================= */
+.songs-filter-panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid #f59e0b;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 22px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.filter-top-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.filter-top-row input,
+.filter-top-row select {
+  margin-bottom: 0;
+}
+
+.letter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.letter-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.letter-btn:hover {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.letter-btn.active {
+  background: #1e3a8a;
+  color: #ffffff;
+  border-color: #1e3a8a;
+}
+
+.filter-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 0.88rem;
+  color: #475569;
+}
+
+.clear-btn {
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+/* Dark Mode Support */
+body.dark-mode .songs-filter-panel {
+  background: #1e293b;
+  border-color: #334155;
+  border-top-color: #f59e0b;
+}
+
+body.dark-mode .letter-bar {
+  border-top-color: #334155;
+}
+
+body.dark-mode .letter-btn {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+body.dark-mode .letter-btn.active {
+  background: #f59e0b;
+  color: #0f172a;
+  border-color: #f59e0b;
+}
+
+body.dark-mode .filter-status-row {
+  color: #cbd5e1;
+}
+
+/* Mobile Responsive */
+@media (max-width: 640px) {
+  .filter-top-row {
+    grid-template-columns: 1fr;
+  }
+}

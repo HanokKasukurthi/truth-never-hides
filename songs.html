@@ -27,6 +27,54 @@
     <div class="filters">
       <input type="text" id="searchInput" placeholder="పాట పేరు లేదా లిరిక్స్ సెర్చ్ చేయండి...">
     </div>
+    <div class="songs-filter-panel">
+  <!-- 1. Search Bar + Category Dropdown -->
+  <div class="filter-top-row">
+    <input type="text" id="searchInput" placeholder="🔍 పాట పేరు లేదా లిరిక్స్ వెతకండి..." />
+
+    <select id="songCategoryFilter">
+      <option value="All">అన్ని విభాగాలు (All Sections)</option>
+      <option value="స్తుతి కీర్తనలు">01. స్తుతి కీర్తనలు (Sthuthi)</option>
+      <option value="స్తోత్ర గీతాలు">02. స్తోత్ర గీతాలు (Stotra)</option>
+      <option value="క్రిస్మస్ కీర్తనలు">03-04. క్రిస్మస్ కీర్తనలు (Vol 1 & 2)</option>
+      <option value="దైవిక స్వస్థత కీర్తనలు">05. దైవిక స్వస్థత కీర్తనలు</option>
+      <option value="వివాహ పాటలు">06. వివాహ పాటలు (Marriage Songs)</option>
+      <option value="రెండవ రాకడ కీర్తనలు">07 & 16. రెండవ రాకడ కీర్తనలు</option>
+      <option value="సిలువ కీర్తనలు">08. సిలువ కీర్తనలు (Siluva)</option>
+      <option value="వెలుగు కీర్తనలు">09. వెలుగు కీర్తనలు (Velugu)</option>
+      <option value="దైవ సన్నిధి కీర్తనలు">10. దైవ సన్నిధి కీర్తనలు</option>
+      <option value="ఆరాధన కీర్తనలు">11. ఆరాధన కీర్తనలు (Aradhana)</option>
+      <option value="మహిమ కీర్తనలు">12. మహిమ కీర్తనలు (Mahima)</option>
+      <option value="విజయ గీతాలు">13. విజయ గీతాలు (Vijaya)</option>
+      <option value="క్రిస్మస్ ఆనంద గీతాలు">14. క్రిస్మస్ ఆనంద గీతాలు</option>
+      <option value="సిలువ పాటలు (ఆంధ్ర క్రైస్తవ)">15. సిలువ పాటలు (Andhra C. Songs)</option>
+      <option value="యేసు నా రక్షకుడు">17. యేసు నా రక్షకుడు</option>
+      <option value="కల్వరి కీర్తనలు">18. కల్వరి కీర్తనలు (Kalvari)</option>
+      <option value="స్తుతి కీర్తనలు - కొత్తవి">19. స్తుతి కీర్తనలు - కొత్తవి</option>
+      <option value="సిలువ కీర్తనలు - కొత్తవి">20. సిలువ కీర్తనలు - కొత్తవి</option>
+      <option value="దేవ త్రియేకుడా">దేవ త్రియేకుడా (S.N. Adhikari)</option>
+    </select>
+  </div>
+
+  <!-- 2. Telugu Letter-Wise Filter Bar -->
+  <div id="letterFilterBar" class="letter-bar">
+    <!-- app.js automatically fills తెలుగు అక్షరాలు here -->
+  </div>
+
+  <!-- 3. Results Count + Favorites + Sort + Clear Button -->
+  <div class="filter-status-row" style="flex-wrap:wrap; gap:10px;">
+    <span id="resultsCount"></span>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <button type="button" id="favFilterBtn" class="clear-btn" style="background:#e11d48;">🤍 ఫేవరెట్స్</button>
+      <select id="songSortSelect" style="width:auto; margin:0; padding:6px 10px; font-size:0.85rem;">
+        <option value="latest">కొత్తవి ముందు</option>
+        <option value="alpha">అ–హ క్రమంలో (A–Z)</option>
+      </select>
+      <button type="button" id="clearFiltersBtn" class="clear-btn" style="display:none;">✕ క్లియర్</button>
+    </div>
+  </div>
+
+
     <div id="contentList" class="grid"><p>లోడ్ అవుతోంది...</p></div>
   </main>
   <footer>

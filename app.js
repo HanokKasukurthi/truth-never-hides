@@ -80,19 +80,16 @@ function playYouTube(container, videoId) {
 }
 
 // =============================================
-// =============================================
 // 4. కార్డ్ HTML తయారు చేసే ఫంక్షన్ (Audio + Video + Thumbnail + Lyrics)
 // =============================================
 function createCardHTML(item) {
   let mediaHTML = '';
   const itemType = getItemType(item);
 
-  // YouTube / File URL ఏ కాలమ్ పేరులో ఉన్నా ఆటోమేటిక్‌గా తీసుకుంటుంది
   const ytUrl = item.youtube_url || item.video_url || item.youtube_link || item.link || '';
   const fileUrl = item.file_url || item.url || '';
   const activeUrl = ytUrl || fileUrl;
 
-  // పాటలకు లిరిక్స్ తీసుకునే కోడ్ (ఏ కాలమ్ పేరులో ఉన్నా తీసుకుంటుంది)
   const skipKeys = ['id', 'created_at', 'updated_at', 'title', 'category', 'content_type', 'type', 'file_url', 'url', 'youtube_url', 'video_url', 'youtube_link', 'link', 'scripture'];
   let lyricsText = item.lyrics || item.content || item.description || item.body || item.text || item.lyrics_text || item.notes || item.summary || '';
   if (!lyricsText && itemType === 'song') {
@@ -108,7 +105,6 @@ function createCardHTML(item) {
   if (itemType === 'song' && fileUrl) {
     mediaHTML = `<audio controls preload="none" src="${fileUrl}" onclick="event.stopPropagation();"></audio>`;
   } else if (itemType === 'video') {
-    // 1) YouTube లింక్ ఉందేమో చెక్ చేస్తుంది -> Thumbnail + Play Button
     const ytId = getYouTubeId(ytUrl) || getYouTubeId(fileUrl);
     if (ytId) {
       mediaHTML = `
@@ -118,12 +114,10 @@ function createCardHTML(item) {
         </div>
       `;
     } else if (fileUrl) {
-      // 2) డైరెక్ట్ వీడియో ఫైల్ (MP4/WebM) అప్‌లోడ్ చేసి ఉంటే -> <video> player
       mediaHTML = `<video controls preload="metadata" src="${fileUrl}" onclick="event.stopPropagation();"></video>`;
     }
   }
 
-  // పాట అయితే బటన్ + దాగిన లిరిక్స్ బాక్స్ చూపిస్తుంది; మిగతా వాటికి నేరుగా కంటెంట్ చూపిస్తుంది
   let contentHTML = '';
   let lyricsBtnHTML = '';
 
@@ -136,7 +130,6 @@ function createCardHTML(item) {
 
   const shareUrl = getWhatsAppShareLink(item.title || '', itemType.toUpperCase());
 
-  // కార్డ్ క్లిక్ చేస్తే నేరుగా ఫైల్/PDF ఓపెన్ అవ్వడానికి
   const safeTitle = (item.title || '').replace(/'/g, "\\'");
   const encodedText = encodeURIComponent(lyricsText || item.body_text || item.content || '');
   const cardClick = `onclick="openMediaModal('${safeTitle}', '${activeUrl}', '${itemType}', '${encodedText}')"`;
@@ -165,9 +158,38 @@ function createCardHTML(item) {
 }
 
 // =============================================
-// 5. డేటా లోడ్ చేయడం (Home Samples OR Dedicated Page)
+// 5. డేటా లోడ్ చేయడం & ఫిల్టర్ సిస్టమ్ (Category + Search + Letter-Wise)
 // =============================================
 let allItems = [];
+let selectedLetter = 'All';
+
+const teluguLetters = [
+  'All', 'అ', 'ఆ', 'ఇ', 'ఈ', 'ఉ', 'ఎ', 'ఏ', 'ఒ', 'ఓ',
+  'క', 'గ', 'చ', 'జ', 'త', 'ద', 'ధ', 'న',
+  'ప', 'బ', 'భ', 'మ', 'య', 'ర', 'ల', 'వ', 'శ', 'స', 'హ'
+];
+
+function initLetterFilterBar() {
+  const bar = document.getElementById('letterFilterBar');
+  if (!bar) return;
+
+  bar.innerHTML = teluguLetters.map(letter => `
+    <button type="button"
+            class="letter-btn ${letter === 'All' ? 'active' : ''}"
+            data-letter="${letter}">
+      ${letter === 'All' ? 'అన్నీ' : letter}
+    </button>
+  `).join('');
+
+  bar.querySelectorAll('.letter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedLetter = btn.dataset.letter;
+      bar.querySelectorAll('.letter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderFilteredList();
+    });
+  });
+}
 
 async function loadContents() {
   const { data, error } = await supabaseClient
@@ -182,7 +204,6 @@ async function loadContents() {
   allItems = data || [];
   console.log('Loaded items from Supabase:', allItems.length, allItems);
 
-  // A) హోమ్ పేజీ (ఒక్కో విభాగానికి 3 శాంపిల్స్ మాత్రమే)
   const isHome = document.body.dataset.page === 'home';
   if (isHome) {
     renderSection('sampleSermons', 'sermon', 3);
@@ -192,7 +213,6 @@ async function loadContents() {
     return;
   }
 
-  // B) ప్రత్యేక పేజీ (sermons / songs / videos / study-bible)
   renderFilteredList();
 }
 
@@ -214,39 +234,84 @@ function renderFilteredList() {
 
   const pageType = document.body.dataset.pageType || 'All';
   const targetType = pageType === 'All' ? 'All' : pageType.toLowerCase().trim();
-  const searchTerm = (document.getElementById('searchInput')?.value || '').toLowerCase();
+  const searchTerm = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+  const selectedCategory = document.getElementById('songCategoryFilter')?.value || 'All';
 
   const filtered = allItems.filter(item => {
     const matchesType = targetType === 'All' || getItemType(item) === targetType;
+
+    const itemCategory = (item.category || '').toLowerCase().trim();
+    const matchesCategory =
+      selectedCategory === 'All' ||
+      itemCategory === selectedCategory.toLowerCase().trim() ||
+      itemCategory.includes(selectedCategory.toLowerCase().trim());
+
+    const titleText = (item.title || '').trim();
+    const matchesLetter =
+      selectedLetter === 'All' || titleText.startsWith(selectedLetter);
+
     const matchesSearch =
-      (item.title || '').toLowerCase().includes(searchTerm) ||
+      !searchTerm ||
+      titleText.toLowerCase().includes(searchTerm) ||
       (item.scripture || '').toLowerCase().includes(searchTerm) ||
       (item.content || '').toLowerCase().includes(searchTerm) ||
-      (item.lyrics || '').toLowerCase().includes(searchTerm);
-    return matchesType && matchesSearch;
+      (item.lyrics || '').toLowerCase().includes(searchTerm) ||
+      itemCategory.includes(searchTerm);
+
+    return matchesType && matchesCategory && matchesLetter && matchesSearch;
   });
+
+  const countEl = document.getElementById('resultsCount');
+  if (countEl) {
+    countEl.innerText = `${filtered.length} ఫలితాలు కనిపించాయి`;
+  }
+
+  const clearBtn = document.getElementById('clearFiltersBtn');
+  if (clearBtn) {
+    const hasFilter = searchTerm || selectedCategory !== 'All' || selectedLetter !== 'All';
+    clearBtn.style.display = hasFilter ? 'inline-block' : 'none';
+  }
 
   listEl.innerHTML = filtered.length
     ? filtered.map(createCardHTML).join('')
-    : '<p>ఫలితాలు కనిపించలేదు.</p>';
+    : '<p style="text-align:center; padding:24px;">మీరు ఎంచుకున్న ఫిల్టర్‌కు ఫలితాలు కనిపించలేదు.</p>';
 }
 
+// Search & Filter Event Listeners
 const searchInput = document.getElementById('searchInput');
 if (searchInput) searchInput.addEventListener('input', renderFilteredList);
 
+const catFilter = document.getElementById('songCategoryFilter');
+if (catFilter) catFilter.addEventListener('change', renderFilteredList);
+
+const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+if (clearFiltersBtn) {
+  clearFiltersBtn.addEventListener('click', () => {
+    if (searchInput) searchInput.value = '';
+    if (catFilter) catFilter.value = 'All';
+    selectedLetter = 'All';
+    document.querySelectorAll('.letter-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.letter === 'All');
+    });
+    renderFilteredList();
+  });
+}
+
+initLetterFilterBar();
 loadContents();
 
+// =============================================
+// Auth Nav Logout Button
+// =============================================
 async function setupAuthNav() {
   const { data: { user } } = await supabaseClient.auth.getUser();
   const nav = document.querySelector('header nav');
   if (!nav) return;
 
-  // Already button unte duplicate kakunda remove cheyadam
   const oldBtn = document.getElementById('navAuthBtn');
   if (oldBtn) oldBtn.remove();
 
   if (user) {
-    // User Login ayyi unte -> Logout button chupinchu
     const logoutBtn = document.createElement('button');
     logoutBtn.id = 'navAuthBtn';
     logoutBtn.innerText = 'లాగౌట్ (Logout)';
@@ -334,7 +399,7 @@ window.closeMediaModal = function () {
   const modal = document.getElementById('mediaModal');
   if (!modal) return;
   modal.style.display = 'none';
-  document.getElementById('modalBody').innerHTML = ''; // Audio / Video stop cheyadaniki
+  document.getElementById('modalBody').innerHTML = '';
   document.body.style.overflow = '';
 };
 
@@ -342,7 +407,6 @@ window.closeMediaModal = function () {
 // 7. Auto Active Nav Tab + Professional Footer
 // =============================================
 function enhanceHeaderAndFooter() {
-  // 1) Active Tab Highlight
   const currentPage = window.location.pathname.split('/').pop() || 'index.html';
   document.querySelectorAll('header nav a').forEach(link => {
     const href = link.getAttribute('href');
@@ -353,7 +417,6 @@ function enhanceHeaderAndFooter() {
     }
   });
 
-  // 2) Replace old footer with Modern 3-Column Footer
   const oldFooter = document.querySelector('footer');
   if (oldFooter) oldFooter.remove();
 
@@ -391,3 +454,148 @@ function enhanceHeaderAndFooter() {
 }
 
 document.addEventListener('DOMContentLoaded', enhanceHeaderAndFooter);
+
+// =============================================
+// 8. Latest Songs Features: Favorites, Auto-Play Next, Lyrics Zoom & Copy
+// =============================================
+const FAV_KEY = 'tnh_favorite_songs';
+let showFavoritesOnly = false;
+let currentLyricsSize = 16;
+
+function getFavorites() {
+  try {
+    return JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+
+window.toggleFavorite = function (id, btn) {
+  const sid = String(id);
+  let favs = getFavorites();
+  if (favs.includes(sid)) {
+    favs = favs.filter(x => x !== sid);
+    btn.innerText = '🤍';
+    btn.title = 'ఫేవరెట్స్‌లో చేర్చండి';
+  } else {
+    favs.push(sid);
+    btn.innerText = '❤️';
+    btn.title = 'ఫేవరెట్స్ నుండి తీసివేయండి';
+  }
+  localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+  if (showFavoritesOnly) renderFilteredList();
+};
+
+// Auto-Play Next Song when one finishes
+document.addEventListener('ended', (e) => {
+  if (e.target.tagName !== 'AUDIO') return;
+  const audios = Array.from(document.querySelectorAll('#contentList audio, #sampleSongs audio'));
+  const idx = audios.indexOf(e.target);
+  if (idx !== -1 && audios[idx + 1]) {
+    audios[idx + 1].play().catch(() => {});
+    audios[idx + 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}, true);
+
+// Enhance Songs cards with Favorite Heart button after every render
+function addFavoriteButtonsToCards() {
+  const favs = getFavorites();
+  document.querySelectorAll('.card').forEach(card => {
+    const badge = card.querySelector('.badge');
+    if (!badge || badge.innerText.trim().toUpperCase() !== 'SONG') return;
+    if (card.querySelector('.fav-heart-btn')) return;
+
+    const lyricsBox = card.querySelector('.lyrics-box');
+    const idMatch = lyricsBox?.id?.replace('lyrics-', '') || card.querySelector('h3')?.innerText?.trim();
+    if (!idMatch) return;
+
+    const isFav = favs.includes(String(idMatch));
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fav-heart-btn';
+    btn.innerText = isFav ? '❤️' : '🤍';
+    btn.title = isFav ? 'ఫేవరెట్స్ నుండి తీసివేయండి' : 'ఫేవరెట్స్‌లో చేర్చండి';
+    btn.style.cssText = 'position:absolute; top:12px; right:12px; background:transparent; border:none; font-size:20px; cursor:pointer; padding:2px;';
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      toggleFavorite(idMatch, btn);
+    };
+    card.style.position = 'relative';
+    card.appendChild(btn);
+  });
+}
+
+// Hook into Favorite Filter & Sort controls
+const favFilterBtn = document.getElementById('favFilterBtn');
+if (favFilterBtn) {
+  favFilterBtn.addEventListener('click', () => {
+    showFavoritesOnly = !showFavoritesOnly;
+    favFilterBtn.innerText = showFavoritesOnly ? '❤️ అన్నీ చూపించు' : '🤍 ఫేవరెట్స్';
+    favFilterBtn.style.background = showFavoritesOnly ? '#1e3a8a' : '#e11d48';
+
+    const listEl = document.getElementById('contentList');
+    if (!listEl) return;
+    const favs = getFavorites();
+    listEl.querySelectorAll('.card').forEach(card => {
+      const heart = card.querySelector('.fav-heart-btn');
+      const isFav = heart && heart.innerText === '❤️';
+      card.style.display = (!showFavoritesOnly || isFav) ? '' : 'none';
+    });
+  });
+}
+
+const songSortSelect = document.getElementById('songSortSelect');
+if (songSortSelect) {
+  songSortSelect.addEventListener('change', () => {
+    if (songSortSelect.value === 'alpha') {
+      allItems.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'te'));
+    } else {
+      allItems.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }
+    renderFilteredList();
+    setTimeout(addFavoriteButtonsToCards, 50);
+  });
+}
+
+// Lyrics Modal Zoom (A-/A+) & Copy Lyrics
+const originalOpenModal = window.openMediaModal;
+window.openMediaModal = function (title, url, type, textContent) {
+  originalOpenModal(title, url, type, textContent);
+  if (type !== 'song') return;
+
+  const body = document.getElementById('modalBody');
+  const textDiv = body.querySelector('div');
+  if (!textDiv || !textContent) return;
+
+  currentLyricsSize = 16;
+  const tools = document.createElement('div');
+  tools.style.cssText = 'display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;';
+  tools.innerHTML = `
+    <button type="button" id="zoomOutBtn" style="padding:5px 10px; border-radius:6px; border:1px solid #cbd5e1; cursor:pointer;">A-</button>
+    <button type="button" id="zoomInBtn" style="padding:5px 10px; border-radius:6px; border:1px solid #cbd5e1; cursor:pointer;">A+</button>
+    <button type="button" id="copyLyricsBtn" style="padding:5px 12px; border-radius:6px; border:none; background:#1e3a8a; color:#fff; cursor:pointer;">📋 లిరిక్స్ కాపీ చేయండి</button>
+  `;
+  body.insertBefore(tools, textDiv);
+
+  document.getElementById('zoomInBtn').onclick = () => {
+    currentLyricsSize = Math.min(30, currentLyricsSize + 2);
+    textDiv.style.fontSize = currentLyricsSize + 'px';
+  };
+  document.getElementById('zoomOutBtn').onclick = () => {
+    currentLyricsSize = Math.max(12, currentLyricsSize - 2);
+    textDiv.style.fontSize = currentLyricsSize + 'px';
+  };
+  document.getElementById('copyLyricsBtn').onclick = async (e) => {
+    await navigator.clipboard.writeText(decodeURIComponent(textContent));
+    e.target.innerText = '✅ కాపీ అయింది!';
+    setTimeout(() => { e.target.innerText = '📋 లిరిక్స్ కాపీ చేయండి'; }, 1800);
+  };
+};
+
+// Run heart button injection whenever list renders
+const origRender = renderFilteredList;
+renderFilteredList = function () {
+  origRender();
+  setTimeout(addFavoriteButtonsToCards, 50);
+};
+setTimeout(addFavoriteButtonsToCards, 600);
