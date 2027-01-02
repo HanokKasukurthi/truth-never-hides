@@ -33,8 +33,7 @@ form.addEventListener('submit', async (e) => {
     file_url = urlData.publicUrl;
   }
 
-  // 2) Card Background Image Upload (Optional)
- // 2) Card Background Image (File Upload OR Direct URL)
+  // 2) Card Background Image (File Upload OR Direct URL)
   const bgFileInput = document.getElementById('bgImageInput');
   const bgUrlInput = document.getElementById('bgImageUrlInput');
   const bgFile = bgFileInput ? bgFileInput.files[0] : null;
@@ -68,7 +67,7 @@ form.addEventListener('submit', async (e) => {
     scripture_ref: document.getElementById('scripture_ref').value,
     body_text: document.getElementById('body_text').value,
     youtube_url: document.getElementById('youtube_url').value || null,
-    bg_opacity: bgOpacityInput ? parseFloat(bgOpacityInput.value) : 0.65,
+    bg_opacity: bgOpacityInput ? parseFloat(bgOpacityInput.value) : 0.55,
   };
   if (file_url) payload.file_url = file_url;
   if (bg_image_url) payload.bg_image_url = bg_image_url;
@@ -85,8 +84,8 @@ form.addEventListener('submit', async (e) => {
 
   form.reset();
   if (bgOpacityInput && bgOpacityVal) {
-    bgOpacityInput.value = 0.65;
-    bgOpacityVal.innerText = '0.65';
+    bgOpacityInput.value = 0.55;
+    bgOpacityVal.innerText = '0.55';
   }
   document.getElementById('editId').value = '';
   document.getElementById('formTitle').innerText = 'కొత్త కంటెంట్ యాడ్ చేయండి';
@@ -96,7 +95,7 @@ form.addEventListener('submit', async (e) => {
 async function loadAdminList() {
   const { data } = await supabaseClient.from('contents').select('*').order('created_at', { ascending: false });
   document.getElementById('adminList').innerHTML = (data || []).map(item => {
-    const op = item.bg_opacity ?? 0.65;
+    const op = item.bg_opacity ?? 0.55;
     const bgStyle = item.bg_image_url
       ? `style="background-image: linear-gradient(rgba(15,23,42,${op}), rgba(15,23,42,${op})), url('${item.bg_image_url}'); background-size:cover; background-position:center; background-repeat:no-repeat; color:#fff;"`
       : '';
@@ -121,17 +120,19 @@ window.editItem = (item) => {
   document.getElementById('scripture_ref').value = item.scripture_ref || '';
   document.getElementById('body_text').value = item.body_text || '';
   document.getElementById('youtube_url').value = item.youtube_url || '';
+
+  // FIX: Moved inside editItem function
+  const bgUrlInput = document.getElementById('bgImageUrlInput');
+  if (bgUrlInput) bgUrlInput.value = item.bg_image_url || '';
+
   if (bgOpacityInput && bgOpacityVal) {
-    const op = item.bg_opacity ?? 0.65;
+    const op = item.bg_opacity ?? 0.55;
     bgOpacityInput.value = op;
     bgOpacityVal.innerText = op;
   }
   document.getElementById('formTitle').innerText = 'కంటెంట్ ఎడిట్ చేయండి';
   window.scrollTo(0, 0);
 };
-
-const bgUrlInput = document.getElementById('bgImageUrlInput');
-  if (bgUrlInput) bgUrlInput.value = item.bg_image_url || '';
 
 window.deleteItem = async (id) => {
   if (!confirm('ఖచ్చితంగా డిలీట్ చేయాలా?')) return;
